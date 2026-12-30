@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Prediction History &amp; Saved Reports</h1>
+    <p>All predictions run through this research prototype are logged locally in SQLite so you can reopen interactive SHAP breakdowns or download PDF/HTML/JSON reports.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('predict_view') }}">New Prediction</a>
+</div>
+
+<div class="card">
+  {% if records %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Report ID</th>
+            <th>Timestamp</th>
+            <th>Mode</th>
+            <th>Model</th>
+            <th>Profile</th>
+            <th class="num">Donor Selection</th>
+            <th class="num">Multi-Organ (2+)</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+            <tr>
+              <td><code>{{ r.id }}</code></td>
+              <td>{{ r.created_at }}</td>
+              <td><span class="badge {% if r.mode_key == 'referral' %}badge-green{% else %}badge-amber{% endif %}">{{ r.mode_key|title }}</span></td>
+              <td>{{ r.requested_model }}</td>
+              <td>Age {{ r.age }}, {{ r.gender }}, {{ r.opo }}</td>
+              <td class="num"><strong>{{ "%.2f"|format(r.donor_prob * 100) }}%</strong></td>
+              <td class="num"><strong>{{ "%.2f"|format(r.multi_prob * 100) }}%</strong></td>
+              <td>
+                <div class="btn-row" style="gap:6px;">
+                  <a class="btn btn-outline btn-sm" href="{{ url_for('prediction_detail', pred_id=r.id) }}">Open</a>
+                  <a class="btn btn-dark btn-sm" href="{{ url_for('report_prediction_pdf', pred_id=r.id) }}">PDF</a>
+                  <a class="btn btn-outline btn-sm" href="{{ url_for('report_prediction_html', pred_id=r.id) }}">HTML</a>
+                  <a class="btn btn-outline btn-sm" href="{{ url_for('report_prediction_json', pred_id=r.id) }}">JSON</a>
+                  <form method="POST" action="{{ url_for('prediction_delete', pred_id=r.id) }}" style="display:inline;" onsubmit="return confirm('Delete this saved prediction?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--muted);">No predictions saved yet. Go to <a href="{{ url_for('predict_view') }}">Predict &amp; Explain</a> to run your first dual-task prediction.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,341 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrganPredict – Model Training Results</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        :root {
+            --teal-500: #14b8a6;
+            --teal-600: #0d9488;
+            --teal-700: #0f766e;
+            --slate-50:  #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --green-500: #10b981;
+            --green-600: #059669;
+            --amber-500: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(to bottom, var(--slate-50), white);
+            color: var(--slate-800);
+        }
+
+        h1, h2 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero-section {
+            padding: 140px 0 80px;
+            background: linear-gradient(135deg, rgba(20,184,166,0.05), white);
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.4rem, 6vw, 3.8rem);
+            color: var(--slate-800);
+            margin-bottom: 1rem;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            color: var(--slate-600);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .results-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            padding: 28px;
+            margin: 32px 0;
+            text-align: center;
+        }
+
+        .summary-card h2 {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            color: var(--slate-800);
+        }
+
+        .best-model {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--green-600);
+        }
+
+        .best-recall {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--teal-600);
+            margin: 12px 0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            margin: 32px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--slate-200);
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: var(--slate-800);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background: var(--slate-50);
+        }
+
+        tr.best-row {
+            background: #ecfdf5;
+            font-weight: 600;
+        }
+
+        tr.best-row td {
+            color: var(--green-600);
+        }
+
+        .debug-info {
+            background: #fffbeb;
+            border-left: 5px solid var(--amber-500);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 24px 0;
+            color: #92400e;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            padding: 32px;
+            margin: 32px 0;
+        }
+
+        .section-card h2 {
+            font-size: 1.8rem;
+            color: var(--slate-800);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .section-card li {
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+            color: var(--slate-700);
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .section-card li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--green-600);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm" id="navbar">
+        <div class="nav-container max-w-7xl mx-auto px-6 flex justify-between items-center h-20">
+            <a href="userHome" class="nav-logo flex items-center text-2xl font-bold text-teal-700">
+                <i class="fas fa-heartbeat text-teal-500 mr-3 text-3xl"></i>
+                OrganPredict
+            </a>
+
+            <div class="menu-toggle text-3xl cursor-pointer md:hidden" id="mobileMenu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <div class="nav-menu hidden md:flex items-center space-x-10" id="navMenu">
+                <a href="userHome" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">Home</a>
+                <a href="training" class="nav-btn text-teal-600 font-semibold">Training</a>
+                <a href="prediction" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">Prediction</a>
+                <a href="dataset" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">Dataset</a>
+                <a href="log" class="nav-btn text-red-600 hover:text-red-700 font-medium transition">Logout</a>
+                <a href="#about" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Title -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Model Training Results</h1>
+            <p>Classification performance comparison across different machine learning models</p>
+        </div>
+    </section>
+
+    <div class="results-container">
+
+        {% if message or error %}
+        <div class="debug-info">
+            <strong>Debug Info:</strong> {{ message|default:"—" }}<br>
+            {% if error %}<strong>Error:</strong> {{ error }}{% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Summary Card -->
+        <div class="summary-card">
+            <h2>Best Performing Model</h2>
+            <div class="best-model">{{ best_model|default:"—" }}</div>
+            <div class="best-recall">
+                Recall: {{ best_recall|default:"—" }}
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        {% if results_table and results_table.0 %}
+                            {% for key in results_table.0.keys %}
+                                <th>{{ key|title }}</th>
+                            {% endfor %}
+                        {% else %}
+                            <th>Model</th>
+                            <th>Recall</th>
+                            <th>Precision</th>
+                            <th>F1-Score</th>
+                            <th>Accuracy</th>
+                            <th>AUC</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if results_table %}
+                        {% for row in results_table %}
+                            <tr class="{% if row.model == best_model %}best-row{% endif %}">
+                                {% for value in row.values %}
+                                    <td>{{ value|default:"—" }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="padding: 60px; text-align: center; color: var(--slate-600);">
+                                No classification results available yet.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Dashboard Sections -->
+        <div class="grid md:grid-cols-2 gap-8 mt-12">
+
+            <div class="section-card">
+                <h2><i class="fas fa-user-circle"></i> User Overview</h2>
+                <p>
+                    Welcome to your OrganPredict dashboard. Here you can track model performance, explore training outcomes,
+                    manage your profile, and use AI-powered tools for organ transplantation insights.
+                </p>
+            </div>
+
+            <div class="section-card">
+                <h2><i class="fas fa-star"></i> Key Features</h2>
+                <ul>
+                    <li>Secure profile management</li>
+                    <li>Access to training materials & documentation</li>
+                    <li>ML model performance monitoring</li>
+                    <li>Donor-recipient compatibility prediction</li>
+                    <li>Real-time status tracking</li>
+                </ul>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>© 2025 OrganPredict. All rights reserved.</p>
+            <p class="mt-3 text-sm opacity-80">Confidentiality • Equity • Life-Saving Impact</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript (only mobile menu + scroll effect) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const navMenu   = document.getElementById('navMenu');
+            const navbar    = document.getElementById('navbar');
+
+            mobileMenu.addEventListener('click', () => {
+                navMenu.classList.toggle('hidden');
+                navMenu.classList.toggle('flex');
+                navMenu.classList.toggle('flex-col');
+                navMenu.classList.toggle('absolute');
+                navMenu.classList.toggle('top-20');
+                navMenu.classList.toggle('left-0');
+                navMenu.classList.toggle('right-0');
+                navMenu.classList.toggle('bg-white');
+                navMenu.classList.toggle('p-6');
+                navMenu.classList.toggle('shadow-lg');
+            });
+
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('shadow-md', window.scrollY > 50);
+            });
+        });
+    </script>
+
+</body>
+</html>

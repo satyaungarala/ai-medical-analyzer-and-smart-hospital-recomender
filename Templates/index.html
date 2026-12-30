@@ -1,0 +1,270 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrganPredict – AI-Powered Organ Transplantation Matching</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        :root {
+            --teal-500: #14b8a6;
+            --teal-600: #0d9488;
+            --teal-700: #0f766e;
+            --slate-50:  #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --green-600: #16a34a;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(to bottom, var(--slate-50), white);
+            color: var(--slate-800);
+        }
+
+        h1, h2 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero-section {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(20,184,166,0.07) 0%, white 100%);
+            padding: 120px 24px 80px;
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.8rem, 7vw, 4.8rem);
+            line-height: 1.05;
+            color: var(--slate-900);
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .hero-content p {
+            font-size: clamp(1.2rem, 3vw, 1.45rem);
+            color: var(--slate-600);
+            max-width: 720px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn-primary {
+            background: var(--teal-600);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--teal-700);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border: 2px solid var(--teal-600);
+            color: var(--teal-600);
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.25s ease;
+        }
+
+        .btn-outline:hover {
+            background: var(--teal-600);
+            color: white;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 32px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.07);
+            margin: 40px auto;
+            max-width: 1100px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .section-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+        }
+
+        .section-card h2 {
+            font-size: 2rem;
+            color: var(--slate-800);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-card p, .section-card li {
+            font-size: 1.1rem;
+            color: var(--slate-700);
+            line-height: 1.7;
+        }
+
+        .section-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .section-card li {
+            margin-bottom: 14px;
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .section-card li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--green-600);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm" id="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <i class="fas fa-heartbeat"></i>
+                OrganPredict
+            </a>
+
+            <div class="menu-toggle" id="mobileMenu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <div class="nav-menu" id="navMenu">
+                <a href="/" class="nav-btn">Home</a>
+                <a href="userLoginForm" class="nav-btn">User</a>
+                <a href="adminLoginForm" class="nav-btn">Admin</a>
+                <a href="userRegisterForm" class="nav-btn btn-primary">Register</a>
+                <a href="#about" class="nav-btn">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Predicting Organ Transplantation</h1>
+            <p>Using advanced machine learning to improve donor-recipient matching, optimize multi-organ allocation and help save more lives.</p>
+
+            <div class="hero-buttons">
+                <a href="userRegisterForm" class="btn-primary">Get Started</a>
+                <a href="#how-it-works" class="btn-outline">Learn More</a>
+            </div>
+
+            <!-- Hero Image -->
+            <div style="margin-top: 60px; max-width: 900px; margin-left: auto; margin-right: auto;">
+                <img src="{% static 'images/2020-09-01-v1-IS-Social-image-16x9-1.png' %}"
+                     alt="Organ Donation Awareness"
+                     style="width:100%; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.15); object-fit:cover; max-height:420px;">
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="main-content max-w-7xl mx-auto px-6 pb-20">
+
+        <section id="about" class="section-card">
+            <h2><i class="fas fa-info-circle"></i> About OrganPredict</h2>
+            <p>
+                OrganPredict is an AI-powered platform designed to support organ transplantation teams and patients. 
+                By leveraging machine learning models trained on real-world transplant data, we provide accurate compatibility predictions, 
+                transparent allocation insights, and tools that help maximize successful outcomes while promoting equity and efficiency.
+            </p>
+        </section>
+
+        <section id="how-it-works" class="section-card">
+            <h2><i class="fas fa-cogs"></i> How It Works</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:32px; align-items:center;">
+                <ul style="flex:1; min-width:260px;">
+                    <li><strong>Data Integration</strong> — Securely collects and standardizes comprehensive donor and recipient medical data</li>
+                    <li><strong>Predictive Modeling</strong> — Applies state-of-the-art machine learning to assess compatibility and predict outcomes</li>
+                    <li><strong>Allocation Optimization</strong> — Helps prioritize fair and efficient multi-organ distribution</li>
+                    <li><strong>Real-Time Decision Support</strong> — Delivers clear, interpretable recommendations to clinical teams instantly</li>
+                </ul>
+                <div style="flex:1; min-width:260px;">
+                    <img src="{% static 'images/org img1.webp' %}"
+                         alt="Organ Transplant Process"
+                         style="width:100%; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.1); object-fit:cover; max-height:300px;">
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="section-card">
+            <h2><i class="fas fa-rocket"></i> Key Features</h2>
+            <ul>
+                <li>High-accuracy real-time donor-recipient compatibility scoring</li>
+                <li>User-friendly dashboard for patients and clinical teams</li>
+                <li>Secure admin portal for organ procurement coordination</li>
+                <li>Transparent AI explanations to build trust in model decisions</li>
+                <li>Progress tracking and personalized notifications</li>
+            </ul>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>© 2025 OrganPredict. All rights reserved.</p>
+            <p class="mt-3 text-sm opacity-80">Confidentiality • Equity • Life-Saving Impact</p>
+        </div>
+    </footer>
+
+    <!-- Minimal JavaScript (mobile menu + scroll shadow) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const navMenu   = document.getElementById('navMenu');
+            const navbar    = document.getElementById('navbar');
+
+            mobileMenu.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+            });
+
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('scrolled', window.scrollY > 50);
+            });
+        });
+    </script>
+
+</body>
+</html>

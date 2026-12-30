@@ -1,0 +1,273 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrganPredict – Admin Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        :root {
+            --teal-500: #14b8a6;
+            --teal-600: #0d9488;
+            --teal-700: #0f766e;
+            --slate-50:  #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --green-600: #16a34a;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(to bottom, var(--slate-50), white);
+            color: var(--slate-800);
+        }
+
+        h1, h2 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero-section {
+            padding: 160px 0 100px;
+            background: linear-gradient(135deg, rgba(20,184,166,0.06) 0%, white 100%);
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 7vw, 4.2rem);
+            color: var(--slate-900);
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            font-weight: 800;
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            color: var(--slate-600);
+            max-width: 720px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            padding: 40px 32px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            font-size: 1.9rem;
+            color: var(--slate-800);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card p, .card li {
+            font-size: 1.08rem;
+            color: var(--slate-700);
+            line-height: 1.7;
+        }
+
+        .card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .card li {
+            margin-bottom: 14px;
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .card li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--green-600);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .quick-actions {
+            display: grid;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .action-btn {
+            background: var(--teal-600);
+            color: white;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .action-btn:hover {
+            background: var(--teal-700);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.logout {
+            background: #ef4444;
+        }
+
+        .action-btn.logout:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm" id="navbar">
+        <div class="nav-container">
+            <a href="adminHome" class="nav-logo">
+                <i class="fas fa-heartbeat"></i>
+                OrganPredict
+            </a>
+
+            <div class="menu-toggle" id="mobileMenu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <div class="nav-menu" id="navMenu">
+                <a href="adminHome" class="nav-btn active">Home</a>
+                <a href="userList" class="nav-btn">User Details</a>
+                <a href="log" class="nav-btn" style="color: #dc2626;">Logout</a>
+                <a href="#about" class="nav-btn">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Welcome -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Admin Dashboard</h1>
+            <p>Manage users, oversee organ allocation workflows, monitor system performance, and ensure secure, equitable transplant operations.</p>
+        </div>
+    </section>
+
+    <!-- Main Dashboard Content -->
+    <div class="dashboard-grid">
+
+        <div class="card">
+            <h2><i class="fas fa-user-shield"></i> Admin Overview</h2>
+            <p>
+                Welcome to the OrganPredict Admin Dashboard. You have full administrative control over user accounts, 
+                organ allocation processes, data integrity, and system analytics — all designed to support life-saving 
+                transplant decisions with transparency, security, and efficiency.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-cogs"></i> Key Admin Functions</h2>
+            <ul>
+                <li><strong>User Management</strong> — Approve, edit, suspend, or deactivate accounts</li>
+                <li><strong>Organ Allocation Oversight</strong> — Review and adjust AI-suggested donor-recipient matches</li>
+                <li><strong>Data & Compliance Monitoring</strong> — Ensure medical data accuracy and regulatory adherence</li>
+                <li><strong>Performance Analytics</strong> — Track transplant success rates, system usage, and model performance</li>
+                <li><strong>Audit & Security Logs</strong> — Full traceability of all admin actions</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-tools"></i> Admin Tools & Controls</h2>
+            <ul>
+                <li>Real-time monitoring of active transplant cases</li>
+                <li>Secure audit trail for every administrative action</li>
+                <li>Adjustable ML model parameters for allocation tuning</li>
+                <li>Automated alerts for urgent events or anomalies</li>
+                <li>Exportable reports (users, matches, performance metrics)</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+            <div class="quick-actions">
+                <a href="userList" class="action-btn">
+                    <i class="fas fa-users"></i> Manage Users
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-chart-line"></i> View Analytics
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-database"></i> Review Data Integrity
+                </a>
+                <a href="log" class="action-btn logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>© 2025 OrganPredict. All rights reserved.</p>
+            <p class="mt-3 text-sm opacity-80">Confidentiality • Equity • Life-Saving Impact</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript (only mobile menu + scroll effect) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const navMenu   = document.getElementById('navMenu');
+            const navbar    = document.getElementById('navbar');
+
+            mobileMenu.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+            });
+
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('scrolled', window.scrollY > 50);
+            });
+        });
+    </script>
+
+</body>
+</html>

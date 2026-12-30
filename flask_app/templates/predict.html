@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block title %}Predict &amp; Explain{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dual-Task Prediction &amp; Local SHAP Explanation</h1>
+    <p>Predict both <strong>Donor Selection</strong> and <strong>Multi-Organ Transplantation (2+ organs)</strong> simultaneously across all 4 ML models with per-prediction SHAP driver breakdowns and downloadable PDF/HTML reports.</p>
+  </div>
+  {% if result %}
+    <div class="btn-row">
+      <a class="btn btn-dark" href="{{ url_for('report_prediction_pdf', pred_id=result.prediction_id) }}">Download PDF Report</a>
+      <a class="btn btn-outline" href="{{ url_for('report_prediction_html', pred_id=result.prediction_id) }}">Download HTML</a>
+      <a class="btn btn-outline" href="{{ url_for('report_prediction_json', pred_id=result.prediction_id) }}">Export JSON</a>
+    </div>
+  {% endif %}
+</div>
+
+{% if result %}
+<!-- ================= PREDICTION RESULTS ================= -->
+<div class="card" style="border-top:5px solid var(--teal);">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+    <div>
+      <h2 style="margin:0;">Prediction Results — Report <code>{{ result.prediction_id }}</code></h2>
+      <div style="font-size:0.84rem;color:var(--muted);">
+        Mode: <strong>{{ result.mode_title }}</strong> • Generated: {{ result.created_at }}
+      </div>
+    </div>
+    <span class="badge {% if result.mode_key == 'referral' %}badge-green{% else %}badge-amber{% endif %}">
+      {{ result.mode_key|upper }} MODE
+    </span>
+  </div>
+
+  <div class="grid-2">
+    {% for tk in ['donor_selection', 'multi_organ'] %}
+      {% set r = result[tk] %}
+      {% set color = '#0d9488' if r.risk_tier == 'High' else ('#d97706' if r.risk_tier == 'Moderate' else '#64748b') %}
+      <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:700;font-size:0.95rem;">{{ r.task_title }}</span>
+          <span class="badge {% if r.risk_tier == 'High' %}badge-green{% elif r.risk_tier == 'Moderate' %}badge-amber{% else %}badge-slate{% endif %}">
+            {{ r.risk_tier }} Likelihood
+          </span>
+        </div>
+        <div class="result-hero-num" style="color:{{ color }};margin-top:8px;">
+          {{ "%.2f"|format(r.probability_pct) }}%
+        </div>
+        <div class="prob-bar-bg">
+          <div class="prob-bar-fill" style="width:{{ [r.probability_pct, 100]|min }}%;background:{{ color }};"></div>
+        </div>
+        <div style="font-size:0.86rem;margin-top:6px;">
+          Outcome (@opt thr {{ "%.3f"|format(r.optimal_threshold) }}):
+          <strong>{{ r.predicted_label_opt }}</strong>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">
+          Explained model: <strong>{{ r.selected_model_label }}</strong> • Test base rate: {{ "%.2f"|format(r.base_rate_pct) }}%
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% for tk in ['donor_selection', 'multi_organ'] %}
+  {% set r = result[tk] %}
+  <div class="card">
+    <h2>{{ r.task_title }} — 4-Model Consensus &amp; Local SHAP ({{ r.selected_model }})</h2>
+    <div class="grid-2" style="align-items:start;">
+      <div>
+        <h3 style="margin-top:0;">4-Model Consensus</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Prob</th>
+                <th class="num">Opt Thr</th>
+                <th>Outcome (@Opt)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in r.consensus %}
+                <tr class="{% if c.is_selected %}best-row{% endif %}">
+                  <td>
+                    <strong>{{ c.model }}</strong>
+                    {% if c.is_best %}<span class="badge badge-teal">Best AUC</span>{% endif %}
+                    {% if c.is_selected %}<span class="badge badge-violet">SHAP</span>{% endif %}
+                  </td>
+                  <td class="num"><strong>{{ "%.2f"|format(c.probability_pct) }}%</strong></td>
+                  <td class="num">{{ "%.3f"|format(c.optimal_threshold) }}</td>
+                  <td>{{ "Positive" if c.predicted_class_opt == 1 else "Negative" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="shap-split">
+          <div>
+            <h3 style="color:var(--teal-dark);">Top Factors Increasing (+)</h3>
+            <ul class="shap-list">
+              {% for f in r.top_positive %}
+                <li><span>{{ f.feature }}</span><span class="pos-val">{{ "%+.4f"|format(f.shap_value) }}</span></li>
+              {% else %}
+                <li style="color:var(--muted);">None in top 15</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div>
+            <h3 style="color:var(--red);">Top Factors Decreasing (−)</h3>
+            <ul class="shap-list">
+              {% for f in r.top_negative %}
+                <li><span>{{ f.feature }}</span><span class="neg-val">{{ "%+.4f"|format(f.shap_value) }}</span></li>
+              {% else %}
+                <li style="color:var(--muted);">None in top 15</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-top:0;">Local SHAP Contribution Plot ({{ r.shap_space }} space)</h3>
+        <img class="chart-img" src="data:image/png;base64,{{ r.shap_chart_b64 }}" alt="Local SHAP Chart">
+      </div>
+    </div>
+  </div>
+{% endfor %}
+{% endif %}
+
+<!-- ================= INPUT FORM ================= -->
+<div class="card">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+    <h2 style="margin:0;">Patient Referral Input Form</h2>
+    <div class="btn-row">
+      <button type="button" class="btn btn-outline btn-sm" data-sample-key="high">Load High-Likelihood Sample</button>
+      <button type="button" class="btn btn-outline btn-sm" data-sample-key="moderate">Load Borderline Sample</button>
+      <button type="button" class="btn btn-outline btn-sm" data-sample-key="low">Load Low-Likelihood Sample</button>
+    </div>
+  </div>
+  <div id="sample-status" class="callout callout-success hidden"></div>
+
+  <form method="POST" action="{{ url_for('predict_view') }}">
+    <div class="mode-selector">
+      <label class="mode-card {% if form_data.mode == 'referral' %}active{% endif %}">
+        <input type="radio" name="mode" value="referral" {% if form_data.mode == 'referral' %}checked{% endif %}>
+        <strong>Referral Stage (Leakage-Free) <span class="badge badge-green">Recommended</span></strong>
+        <span>Clinical, demographic &amp; referral context only. Excludes approach/auth, ABO typing, procurement fields, and outcomes.</span>
+      </label>
+      <label class="mode-card {% if form_data.mode == 'workflow' %}active{% endif %}">
+        <input type="radio" name="mode" value="workflow" {% if form_data.mode == 'workflow' %}checked{% endif %}>
+        <strong>Workflow Stage (Post-Approach / Auth) <span class="badge badge-amber">Optional</span></strong>
+        <span>Adds approached/authorized flags, ABO blood typing, and pre-procurement timing intervals.</span>
+      </label>
+    </div>
+
+    <div id="mode-caveat-box" class="callout callout-info"></div>
+
+    <!-- Model Selection -->
+    <div class="form-section">
+      <h3><span>Model to Explain with SHAP</span><span class="badge badge-teal">All 4 run for consensus</span></h3>
+      <div class="grid-3">
+        <div class="field">
+          <label for="model">Primary Explained Model</label>
+          <select name="model" id="model">
+            <option value="BEST" {% if form_data.model == 'BEST' %}selected{% endif %}>Best Model (Highest ROC-AUC)</option>
+            {% for mn in model_names %}
+              <option value="{{ mn }}" {% if form_data.model == mn %}selected{% endif %}>{{ model_labels[mn] }} ({{ mn }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demographic & Anthropometric -->
+    <div class="form-section">
+      <h3>Demographics &amp; Anthropometrics</h3>
+      <div class="grid-4">
+        <div class="field">
+          <label>Age (years)</label>
+          <input type="number" step="1" min="0" max="110" name="Age" value="{{ form_data.Age }}">
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <select name="Gender">
+            {% for opt in dropdowns.Gender %}
+              <option value="{{ opt }}" {% if form_data.Gender == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Race / Ethnicity</label>
+          <select name="Race">
+            {% for opt in dropdowns.Race %}
+              <option value="{{ opt }}" {% if form_data.Race == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>OPO Region</label>
+          <select name="OPO">
+            {% for opt in dropdowns.OPO %}
+              <option value="{{ opt }}" {% if form_data.OPO == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Height (inches)</label>
+          <input type="number" step="0.1" min="12" max="96" name="HeightIn" value="{{ form_data.HeightIn }}">
+          <div class="hint">Leave blank if unknown (median-imputed)</div>
+        </div>
+        <div class="field">
+          <label>Weight (kg)</label>
+          <input type="number" step="0.1" min="0.5" max="400" name="WeightKg" value="{{ form_data.WeightKg }}">
+        </div>
+        <div class="field">
+          <label>BMI (kg/m²)</label>
+          <input type="number" step="0.1" min="8" max="85" name="BMI" value="{{ form_data.BMI }}" placeholder="Auto-computed">
+          <div class="hint">Auto-computed from Height &amp; Weight if blank</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clinical -->
+    <div class="form-section">
+      <h3>Clinical Referral Factors</h3>
+      <div class="grid-3">
+        <div class="field">
+          <label>Brain Death (DBD)</label>
+          <select name="brain_death">
+            <option value="1" {% if form_data.brain_death|string in ('1','True','true') %}selected{% endif %}>Yes (Brain Death Declared)</option>
+            <option value="0" {% if form_data.brain_death|string in ('0','False','false') %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Cause of Death (UNOS)</label>
+          <select name="Cause_of_Death_UNOS">
+            {% for opt in dropdowns.Cause_of_Death_UNOS %}
+              <option value="{{ opt }}" {% if form_data.Cause_of_Death_UNOS == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Mechanism of Death</label>
+          <select name="Mechanism_of_Death">
+            {% for opt in dropdowns.Mechanism_of_Death %}
+              <option value="{{ opt }}" {% if form_data.Mechanism_of_Death == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Circumstances of Death</label>
+          <select name="Circumstances_of_Death">
+            {% for opt in dropdowns.Circumstances_of_Death %}
+              <option value="{{ opt }}" {% if form_data.Circumstances_of_Death == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Tissue Referral</label>
+          <select name="Tissue_Referral">
+            <option value="1" {% if form_data.Tissue_Referral|string in ('1','True','true') %}selected{% endif %}>Yes</option>
+            <option value="0" {% if form_data.Tissue_Referral|string in ('0','False','false') %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Eye Referral</label>
+          <select name="Eye_Referral">
+            <option value="1" {% if form_data.Eye_Referral|string in ('1','True','true') %}selected{% endif %}>Yes</option>
+            <option value="0" {% if form_data.Eye_Referral|string in ('0','False','false') %}selected{% endif %}>No</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Referral Context -->
+    <div class="form-section">
+      <h3>Referral Timestamp Context</h3>
+      <div class="grid-4">
+        <div class="field">
+          <label>Referral Year</label>
+          <input type="number" min="2015" max="2026" name="Referral_Year" value="{{ form_data.Referral_Year }}">
+        </div>
+        <div class="field">
+          <label>Referral Month (1–12)</label>
+          <input type="number" min="1" max="12" name="Referral_Month" value="{{ form_data.Referral_Month }}">
+        </div>
+        <div class="field">
+          <label>Day of Week</label>
+          <select name="Referral_DayofWeek">
+            {% for opt in dropdowns.Referral_DayofWeek %}
+              <option value="{{ opt }}" {% if form_data.Referral_DayofWeek == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Referral Hour (0–23)</label>
+          <input type="number" min="0" max="23" name="Referral_Hour" value="{{ form_data.Referral_Hour }}">
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional Workflow Section -->
+    <div class="form-section {% if form_data.mode != 'workflow' %}hidden{% endif %}" id="workflow-section" style="border-color:#fbbf24;background:#fffbeb;">
+      <h3><span>Post-Approach / Authorization Workflow Features</span><span class="badge badge-amber">Workflow Mode Only</span></h3>
+      <div class="grid-3">
+        <div class="field">
+          <label>Approached for Donation</label>
+          <select name="approached">
+            <option value="1" {% if form_data.approached|string in ('1','True','true') %}selected{% endif %}>Yes</option>
+            <option value="0" {% if form_data.approached|string in ('0','False','false') %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Authorization Granted</label>
+          <select name="authorized">
+            <option value="1" {% if form_data.authorized|string in ('1','True','true') %}selected{% endif %}>Yes</option>
+            <option value="0" {% if form_data.authorized|string in ('0','False','false') %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ABO Blood Type</label>
+          <select name="ABO_BloodType">
+            {% for opt in dropdowns.ABO_BloodType %}
+              <option value="{{ opt }}" {% if form_data.ABO_BloodType == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>ABO Rh Factor</label>
+          <select name="ABO_Rh">
+            {% for opt in dropdowns.ABO_Rh %}
+              <option value="{{ opt }}" {% if form_data.ABO_Rh == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Referral → Approach (hours)</label>
+          <input type="number" step="0.1" min="0" max="720" name="ref_to_approach_hours" value="{{ form_data.ref_to_approach_hours }}">
+        </div>
+        <div class="field">
+          <label>Approach → Authorization (hours)</label>
+          <input type="number" step="0.1" min="0" max="720" name="approach_to_auth_hours" value="{{ form_data.approach_to_auth_hours }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" style="padding:12px 26px;font-size:0.96rem;">
+        Predict &amp; Explain (Both Tasks + SHAP)
+      </button>
+      <a class="btn btn-outline" href="{{ url_for('predict_view') }}">Reset Form</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

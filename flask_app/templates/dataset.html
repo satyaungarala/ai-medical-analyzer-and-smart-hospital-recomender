@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Dataset &amp; EDA{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>ORCHID Dataset Overview &amp; EDA</h1>
+    <p>Exploratory analysis, individual organ availability (all 8 <code>outcome_*</code> columns), donation funnel, and informative missingness audit across <strong>{{ "{:,}".format(eda.total_rows) }}</strong> referrals ({{ eda.year_range }}).</p>
+  </div>
+  <a class="btn btn-dark" href="{{ url_for('report_benchmark_pdf') }}">Download Benchmark PDF</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi accent">
+    <div class="label">Rows × Columns</div>
+    <div class="value">{{ "{:,}".format(eda.total_rows) }} × {{ eda.total_columns }}</div>
+    <div class="sub">{{ eda.dataset_name }}</div>
+  </div>
+  <div class="kpi blue">
+    <div class="label">Approached → Authorized</div>
+    <div class="value">{{ eda.funnel.approached_pct }}% → {{ eda.funnel.authorized_pct }}%</div>
+    <div class="sub">{{ "{:,}".format(eda.funnel.approached) }} → {{ "{:,}".format(eda.funnel.authorized) }}</div>
+  </div>
+  <div class="kpi violet">
+    <div class="label">Procured → Transplanted</div>
+    <div class="value">{{ "{:,}".format(eda.funnel.procured) }} → {{ "{:,}".format(eda.funnel.transplanted) }}</div>
+    <div class="sub">{{ eda.funnel.procured_pct }}% procured • {{ eda.funnel.transplanted_pct }}% tx</div>
+  </div>
+  <div class="kpi amber">
+    <div class="label">Multi-Organ (2+ Tx)</div>
+    <div class="value">{{ "{:,}".format(eda.funnel.multi_organ) }}</div>
+    <div class="sub">{{ eda.funnel.multi_organ_among_transplanted_pct }}% of transplanted donors</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Donation &amp; Multi-Organ Funnel</h2>
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=eda.plots.donation_funnel) }}" alt="Donation Funnel">
+  </div>
+  <div class="card">
+    <h2>Annual Trends ({{ eda.year_range }})</h2>
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=eda.plots.yearly_trends) }}" alt="Yearly Trends">
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Individual Organ Outcomes (Dataset Availability)</h2>
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=eda.plots.organ_outcomes) }}" alt="Organ Outcomes">
+  </div>
+  <div class="card">
+    <h2>Transplanted Organ Count Distribution</h2>
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=eda.plots.organ_count_dist) }}" alt="Organ Count Distribution">
+  </div>
+</div>
+
+<div class="card">
+  <h2>Informative Missingness Audit (Leakage Justification)</h2>
+  <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">
+    Comparing missingness between non-procured and procured referrals reveals downstream workup leakage. Notice how
+    <code>ABO_BloodType</code> is missing for <strong>93.0%</strong> of non-procured referrals but <strong>0.0%</strong> of procured donors —
+    hence blood typing is excluded from <em>Referral (Leakage-Free)</em> mode and restricted to <em>Workflow</em> mode.
+  </p>
+  <div class="grid-2" style="align-items:start;">
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=eda.plots.missingness_audit) }}" alt="Missingness Audit">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th class="num">Non-Procured</th>
+            <th class="num">Procured</th>
+            <th class="num">Gap</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in eda.missing_audit %}
+            <tr>
+              <td><code>{{ m.column }}</code></td>
+              <td class="num">{{ "%.1f"|format(m.missing_non_procured_pct) }}%</td>
+              <td class="num">{{ "%.1f"|format(m.missing_procured_pct) }}%</td>
+              <td class="num {% if m.gap_pct|abs > 20 %}neg-val{% endif %}">{{ "%+.1f"|format(m.gap_pct) }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Organ Outcome Table (All 8 Organs)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Organ</th>
+            <th class="num">Transplanted</th>
+            <th class="num">Rec. Not Tx</th>
+            <th class="num">Research</th>
+            <th class="num">Missing</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in eda.organ_stats %}
+            <tr>
+              <td><strong>{{ o.organ }}</strong></td>
+              <td class="num">{{ "{:,}".format(o.transplanted) }}</td>
+              <td class="num">{{ "{:,}".format(o.recovered_not_tx) }}</td>
+              <td class="num">{{ "{:,}".format(o.research) }}</td>
+              <td class="num">{{ "%.1f"|format(o.missing_pct) }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>OPO Breakdown &amp; Authorization Gate</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>OPO</th>
+            <th class="num">Referrals</th>
+            <th class="num">Procured</th>
+            <th class="num">Multi-Organ</th>
+            <th class="num">Proc. Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for op in eda.opo_stats %}
+            <tr>
+              <td><strong>{{ op.opo }}</strong></td>
+              <td class="num">{{ "{:,}".format(op.referrals) }}</td>
+              <td class="num">{{ "{:,}".format(op.procured) }}</td>
+              <td class="num">{{ "{:,}".format(op.multi_organ) }}</td>
+              <td class="num">{{ "%.2f"|format(op.procured_rate_pct) }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="callout callout-warn" style="margin-top:12px;margin-bottom:0;">
+      <strong>Authorization → Procurement Gate:</strong>
+      Unauthorized &amp; Not Procured = <strong>{{ "{:,}".format(eda.auth_proc_crosstab.auth_false_proc_false) }}</strong> |
+      Unauthorized &amp; Procured = <strong>{{ "{:,}".format(eda.auth_proc_crosstab.auth_false_proc_true) }}</strong> |
+      Authorized &amp; Not Procured = <strong>{{ "{:,}".format(eda.auth_proc_crosstab.auth_true_proc_false) }}</strong> |
+      Authorized &amp; Procured = <strong>{{ "{:,}".format(eda.auth_proc_crosstab.auth_true_proc_true) }}</strong>.
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Raw Dataset Sample Preview</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% for col in preview_cols %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in preview_rows %}
+          <tr>
+            {% for val in row %}
+              <td>{{ val }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    <span>Showing rows {{ "{:,}".format(showing_from) }}–{{ "{:,}".format(showing_to) }} of {{ "{:,}".format(eda.total_rows) }} (Page {{ page }} of {{ total_pages }})</span>
+    <div class="btn-row">
+      {% if page > 1 %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('dataset_view', page=1) }}">« First</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('dataset_view', page=page-1) }}">‹ Prev</a>
+      {% endif %}
+      {% if page < total_pages %}
+        <a class="btn btn-outline btn-sm" href="{{ url_for('dataset_view', page=page+1) }}">Next ›</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('dataset_view', page=total_pages) }}">Last »</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

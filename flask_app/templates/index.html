@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="hero-tag">Flask + Scikit-Learn + XGBoost + SHAP + ReportLab</span>
+    <h1>Donor Selection &amp; Multi-Organ Transplantation Prediction</h1>
+    <p>
+      An explainable machine learning research prototype trained on <strong>{{ "{:,}".format(eda.total_rows) }}</strong>
+      ORCHID referrals ({{ eda.year_range }}), featuring strict leakage controls, dual-stage feature modes,
+      global and per-prediction SHAP explanations, visual analytics, and downloadable PDF/HTML reports.
+    </p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="{{ url_for('predict_view') }}">Run Live Prediction &amp; SHAP</a>
+      <a class="btn btn-ghost" href="{{ url_for('models_view') }}">Explore Model Benchmarks</a>
+      <a class="btn btn-ghost" href="{{ url_for('report_benchmark_pdf') }}">Download Benchmark PDF</a>
+    </div>
+  </div>
+  <div class="hero-box">
+    <div><span>Dataset</span><strong>ORCHID Referrals</strong></div>
+    <div><span>Total Records</span><strong>{{ "{:,}".format(eda.total_rows) }}</strong></div>
+    <div><span>Core Tasks</span><strong>2 (Donor + Multi-Organ)</strong></div>
+    <div><span>Feature Modes</span><strong>Referral &amp; Workflow</strong></div>
+    <div><span>ML Algorithms</span><strong>LR, RF, XGB, ANN (MLP)</strong></div>
+    <div><span>Last Trained</span><strong>{{ meta.generated_at }}</strong></div>
+  </div>
+</section>
+
+<div class="kpi-grid">
+  <div class="kpi accent">
+    <div class="label">Total Referrals</div>
+    <div class="value">{{ "{:,}".format(eda.funnel.referrals) }}</div>
+    <div class="sub">{{ eda.total_oposs }} OPOs • {{ eda.total_hospitals }} hospitals</div>
+  </div>
+  <div class="kpi blue">
+    <div class="label">Procured Donors</div>
+    <div class="value">{{ "{:,}".format(eda.funnel.procured) }}</div>
+    <div class="sub">{{ eda.funnel.procured_pct }}% of all referrals</div>
+  </div>
+  <div class="kpi violet">
+    <div class="label">Multi-Organ (2+)</div>
+    <div class="value">{{ "{:,}".format(eda.funnel.multi_organ) }}</div>
+    <div class="sub">{{ eda.funnel.multi_organ_pct }}% all • {{ eda.funnel.multi_organ_among_transplanted_pct }}% of tx donors</div>
+  </div>
+  <div class="kpi amber">
+    <div class="label">Best Leakage-Free AUC</div>
+    <div class="value">{{ "%.4f"|format(meta.experiments.donor_selection.referral.best_roc_auc) }}</div>
+    <div class="sub">Donor Selection ({{ meta.experiments.donor_selection.referral.best_model }})</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  {% for tkey in ['donor_selection', 'multi_organ'] %}
+    {% set tcfg = tasks_cfg[tkey] %}
+    <div class="card">
+      <h2>{{ tcfg.title }}</h2>
+      <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">{{ tcfg.description }}</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature Mode</th>
+              <th>Best Model</th>
+              <th class="num">ROC-AUC</th>
+              <th class="num">PR-AUC</th>
+              <th>Inspect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for mkey in ['referral', 'workflow'] %}
+              {% set exp = meta.experiments[tkey][mkey] %}
+              <tr>
+                <td>
+                  <strong>{{ modes_cfg[mkey].short_title }}</strong>
+                  {% if mkey == 'referral' %}
+                    <span class="badge badge-green">Default</span>
+                  {% else %}
+                    <span class="badge badge-amber">Late Stage</span>
+                  {% endif %}
+                </td>
+                <td><span class="badge badge-teal">{{ exp.best_model }}</span></td>
+                <td class="num"><strong>{{ "%.4f"|format(exp.best_roc_auc) }}</strong></td>
+                <td class="num">{{ "%.4f"|format(exp.best_pr_auc) }}</td>
+                <td><a href="{{ url_for('models_view', task=tkey, mode=mkey) }}">Details →</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Why Two Feature Modes Matter (Leakage Audit)</h2>
+  <div class="grid-2">
+    <div class="callout callout-info" style="margin:0;">
+      <strong>Referral Stage (Leakage-Free)</strong><br>
+      Excludes post-referral actions (<code>approached</code>, <code>authorized</code>), direct targets
+      (<code>procured</code>, <code>transplanted</code>, <code>Procured_Year</code>, <code>time_procured</code>),
+      all 8 <code>outcome_*</code> fields, and blood typing (<code>ABO_BloodType</code> is 93.0% missing in
+      non-procured referrals vs 0.0% missing in procured donors).
+    </div>
+    <div class="callout callout-warn" style="margin:0;">
+      <strong>Workflow Stage (Post-Approach / Authorization)</strong><br>
+      Adds operational progression variables (<code>approached</code>, <code>authorized</code>,
+      <code>ABO_BloodType</code>, <code>ABO_Rh</code>, and pre-procurement timing intervals) while still
+      excluding direct targets and organ outcomes. Because 0 / 121,112 unauthorized referrals are procured in ORCHID,
+      this mode is strictly for post-approach analysis.
+    </div>
+  </div>
+</div>
+
+{% if recent %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <h2 style="margin:0;">Recent Predictions</h2>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('history_view') }}">View All History</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Report ID</th>
+          <th>Timestamp</th>
+          <th>Mode</th>
+          <th class="num">Donor Prob</th>
+          <th class="num">Multi-Organ Prob</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recent %}
+          <tr>
+            <td><code>{{ r.id }}</code></td>
+            <td>{{ r.created_at }}</td>
+            <td><span class="badge {% if r.mode_key == 'referral' %}badge-green{% else %}badge-amber{% endif %}">{{ r.mode_key|title }}</span></td>
+            <td class="num">{{ "%.1f"|format(r.donor_prob * 100) }}%</td>
+            <td class="num">{{ "%.1f"|format(r.multi_prob * 100) }}%</td>
+            <td>
+              <a href="{{ url_for('prediction_detail', pred_id=r.id) }}">View</a> ·
+              <a href="{{ url_for('report_prediction_pdf', pred_id=r.id) }}">PDF</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

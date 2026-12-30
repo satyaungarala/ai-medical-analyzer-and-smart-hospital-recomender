@@ -1,0 +1,505 @@
+{
+  "dataset_name": "ORCHID Referrals (media/referrals.csv)",
+  "total_rows": 133101,
+  "total_columns": 38,
+  "total_oposs": 6,
+  "total_hospitals": 557,
+  "year_range": "2015\u20132021",
+  "funnel": {
+    "referrals": 133101,
+    "approached": 19551,
+    "approached_pct": 14.69,
+    "authorized": 11989,
+    "authorized_pct": 9.01,
+    "procured": 9502,
+    "procured_pct": 7.14,
+    "transplanted": 8972,
+    "transplanted_pct": 6.74,
+    "multi_organ": 7536,
+    "multi_organ_pct": 5.66,
+    "multi_organ_among_transplanted_pct": 83.99
+  },
+  "auth_proc_crosstab": {
+    "auth_false_proc_false": 121112,
+    "auth_false_proc_true": 0,
+    "auth_true_proc_false": 2487,
+    "auth_true_proc_true": 9502
+  },
+  "organ_stats": [
+    {
+      "column": "outcome_heart",
+      "organ": "Heart",
+      "transplanted": 2987,
+      "research": 682,
+      "recovered_not_tx": 21,
+      "total_recorded": 3690,
+      "missing_pct": 97.23,
+      "tx_rate_all_pct": 2.24
+    },
+    {
+      "column": "outcome_liver",
+      "organ": "Liver",
+      "transplanted": 7014,
+      "research": 533,
+      "recovered_not_tx": 355,
+      "total_recorded": 7902,
+      "missing_pct": 94.06,
+      "tx_rate_all_pct": 5.27
+    },
+    {
+      "column": "outcome_kidney_left",
+      "organ": "Left Kidney",
+      "transplanted": 7083,
+      "research": 466,
+      "recovered_not_tx": 1252,
+      "total_recorded": 8801,
+      "missing_pct": 93.39,
+      "tx_rate_all_pct": 5.32
+    },
+    {
+      "column": "outcome_kidney_right",
+      "organ": "Right Kidney",
+      "transplanted": 7052,
+      "research": 459,
+      "recovered_not_tx": 1300,
+      "total_recorded": 8811,
+      "missing_pct": 93.38,
+      "tx_rate_all_pct": 5.3
+    },
+    {
+      "column": "outcome_lung_left",
+      "organ": "Left Lung",
+      "transplanted": 2145,
+      "research": 1182,
+      "recovered_not_tx": 79,
+      "total_recorded": 3406,
+      "missing_pct": 97.44,
+      "tx_rate_all_pct": 1.61
+    },
+    {
+      "column": "outcome_lung_right",
+      "organ": "Right Lung",
+      "transplanted": 2126,
+      "research": 1246,
+      "recovered_not_tx": 74,
+      "total_recorded": 3446,
+      "missing_pct": 97.41,
+      "tx_rate_all_pct": 1.6
+    },
+    {
+      "column": "outcome_intestine",
+      "organ": "Intestine",
+      "transplanted": 85,
+      "research": 279,
+      "recovered_not_tx": 4,
+      "total_recorded": 368,
+      "missing_pct": 99.72,
+      "tx_rate_all_pct": 0.06
+    },
+    {
+      "column": "outcome_pancreas",
+      "organ": "Pancreas",
+      "transplanted": 889,
+      "research": 627,
+      "recovered_not_tx": 160,
+      "total_recorded": 1676,
+      "missing_pct": 98.74,
+      "tx_rate_all_pct": 0.67
+    }
+  ],
+  "organ_count_dist": [
+    {
+      "organs": 0,
+      "count": 124129
+    },
+    {
+      "organs": 1,
+      "count": 1436
+    },
+    {
+      "organs": 2,
+      "count": 1716
+    },
+    {
+      "organs": 3,
+      "count": 2351
+    },
+    {
+      "organs": 4,
+      "count": 1418
+    },
+    {
+      "organs": 5,
+      "count": 888
+    },
+    {
+      "organs": 6,
+      "count": 803
+    },
+    {
+      "organs": 7,
+      "count": 350
+    },
+    {
+      "organs": 8,
+      "count": 10
+    }
+  ],
+  "yearly": [
+    {
+      "year": 2015,
+      "referrals": 12909,
+      "approached": 2085,
+      "authorized": 1261,
+      "procured": 1030,
+      "multi_organ": 805,
+      "procured_rate_pct": 7.98,
+      "multi_organ_rate_pct": 6.24
+    },
+    {
+      "year": 2016,
+      "referrals": 12838,
+      "approached": 2211,
+      "authorized": 1322,
+      "procured": 1070,
+      "multi_organ": 846,
+      "procured_rate_pct": 8.33,
+      "multi_organ_rate_pct": 6.59
+    },
+    {
+      "year": 2017,
+      "referrals": 14586,
+      "approached": 2205,
+      "authorized": 1413,
+      "procured": 1139,
+      "multi_organ": 922,
+      "procured_rate_pct": 7.81,
+      "multi_organ_rate_pct": 6.32
+    },
+    {
+      "year": 2018,
+      "referrals": 19175,
+      "approached": 2710,
+      "authorized": 1644,
+      "procured": 1330,
+      "multi_organ": 1073,
+      "procured_rate_pct": 6.94,
+      "multi_organ_rate_pct": 5.6
+    },
+    {
+      "year": 2019,
+      "referrals": 20925,
+      "approached": 3369,
+      "authorized": 2023,
+      "procured": 1636,
+      "multi_organ": 1302,
+      "procured_rate_pct": 7.82,
+      "multi_organ_rate_pct": 6.22
+    },
+    {
+      "year": 2020,
+      "referrals": 25002,
+      "approached": 3463,
+      "authorized": 2122,
+      "procured": 1639,
+      "multi_organ": 1296,
+      "procured_rate_pct": 6.56,
+      "multi_organ_rate_pct": 5.18
+    },
+    {
+      "year": 2021,
+      "referrals": 27666,
+      "approached": 3508,
+      "authorized": 2204,
+      "procured": 1658,
+      "multi_organ": 1292,
+      "procured_rate_pct": 5.99,
+      "multi_organ_rate_pct": 4.67
+    }
+  ],
+  "opo_stats": [
+    {
+      "opo": "OPO1",
+      "referrals": 32148,
+      "procured": 2697,
+      "multi_organ": 2099,
+      "procured_rate_pct": 8.39
+    },
+    {
+      "opo": "OPO2",
+      "referrals": 16144,
+      "procured": 878,
+      "multi_organ": 689,
+      "procured_rate_pct": 5.44
+    },
+    {
+      "opo": "OPO3",
+      "referrals": 12516,
+      "procured": 657,
+      "multi_organ": 510,
+      "procured_rate_pct": 5.25
+    },
+    {
+      "opo": "OPO4",
+      "referrals": 33641,
+      "procured": 2399,
+      "multi_organ": 1949,
+      "procured_rate_pct": 7.13
+    },
+    {
+      "opo": "OPO5",
+      "referrals": 15738,
+      "procured": 1597,
+      "multi_organ": 1233,
+      "procured_rate_pct": 10.15
+    },
+    {
+      "opo": "OPO6",
+      "referrals": 22914,
+      "procured": 1274,
+      "multi_organ": 1056,
+      "procured_rate_pct": 5.56
+    }
+  ],
+  "missing_audit": [
+    {
+      "column": "Age",
+      "missing_all_pct": 0.1,
+      "missing_non_procured_pct": 0.1,
+      "missing_procured_pct": 0.0,
+      "gap_pct": 0.1
+    },
+    {
+      "column": "HeightIn",
+      "missing_all_pct": 26.0,
+      "missing_non_procured_pct": 28.0,
+      "missing_procured_pct": 0.0,
+      "gap_pct": 28.0
+    },
+    {
+      "column": "WeightKg",
+      "missing_all_pct": 7.3,
+      "missing_non_procured_pct": 7.9,
+      "missing_procured_pct": 0.0,
+      "gap_pct": 7.9
+    },
+    {
+      "column": "Cause_of_Death_UNOS",
+      "missing_all_pct": 22.4,
+      "missing_non_procured_pct": 24.1,
+      "missing_procured_pct": 0.0,
+      "gap_pct": 24.1
+    },
+    {
+      "column": "Mechanism_of_Death",
+      "missing_all_pct": 26.0,
+      "missing_non_procured_pct": 28.0,
+      "missing_procured_pct": 0.0,
+      "gap_pct": 28.0
+    },
+    {
+      "column": "Circumstances_of_Death",
+      "missing_all_pct": 25.9,
+      "missing_non_procured_pct": 27.9,
+      "missing_procured_pct": 0.0,
+      "gap_pct": 27.9
+    },
+    {
+      "column": "Cause_of_Death_OPO",
+      "missing_all_pct": 75.7,
+      "missing_non_procured_pct": 74.6,
+      "missing_procured_pct": 89.7,
+      "gap_pct": -15.1
+    },
+    {
+      "column": "ABO_BloodType",
+      "missing_all_pct": 86.3,
+      "missing_non_procured_pct": 93.0,
+      "missing_procured_pct": 0.0,
+      "gap_pct": 93.0
+    },
+    {
+      "column": "ABO_Rh",
+      "missing_all_pct": 93.4,
+      "missing_non_procured_pct": 97.0,
+      "missing_procured_pct": 47.1,
+      "gap_pct": 49.9
+    },
+    {
+      "column": "time_asystole",
+      "missing_all_pct": 32.8,
+      "missing_non_procured_pct": 30.3,
+      "missing_procured_pct": 65.2,
+      "gap_pct": -34.9
+    },
+    {
+      "column": "time_brain_death",
+      "missing_all_pct": 91.1,
+      "missing_non_procured_pct": 96.6,
+      "missing_procured_pct": 19.8,
+      "gap_pct": 76.8
+    }
+  ],
+  "numeric_summary": {
+    "Age": {
+      "min": 0.0,
+      "median": 61.0,
+      "mean": 57.5,
+      "max": 100.0,
+      "missing_pct": 0.06
+    },
+    "HeightIn": {
+      "min": 12.0,
+      "median": 67.0,
+      "mean": 66.2,
+      "max": 93.0,
+      "missing_pct": 26.18
+    },
+    "WeightKg": {
+      "min": 0.5,
+      "median": 81.6,
+      "mean": 85.0,
+      "max": 383.4,
+      "missing_pct": 7.35
+    },
+    "BMI": {
+      "min": 8.0,
+      "median": 28.1,
+      "mean": 29.6,
+      "max": 84.9,
+      "missing_pct": 26.47
+    }
+  },
+  "raw_columns": [
+    "OPO",
+    "PatientID",
+    "Age",
+    "Gender",
+    "Race",
+    "HospitalID",
+    "brain_death",
+    "Cause_of_Death_OPO",
+    "Cause_of_Death_UNOS",
+    "Mechanism_of_Death",
+    "Circumstances_of_Death",
+    "ABO_BloodType",
+    "ABO_Rh",
+    "HeightIn",
+    "WeightKg",
+    "approached",
+    "authorized",
+    "procured",
+    "transplanted",
+    "Tissue_Referral",
+    "Eye_Referral",
+    "time_asystole",
+    "time_brain_death",
+    "time_referred",
+    "time_approached",
+    "time_authorized",
+    "time_procured",
+    "Referral_DayofWeek",
+    "Referral_Year",
+    "Procured_Year",
+    "outcome_heart",
+    "outcome_liver",
+    "outcome_kidney_left",
+    "outcome_kidney_right",
+    "outcome_lung_left",
+    "outcome_lung_right",
+    "outcome_intestine",
+    "outcome_pancreas"
+  ],
+  "dropdown_options": {
+    "Gender": [
+      "M",
+      "F",
+      "Unknown"
+    ],
+    "Race": [
+      "White / Caucasian",
+      "Black / African American",
+      "Hispanic",
+      "Other / Unknown"
+    ],
+    "OPO": [
+      "OPO1",
+      "OPO2",
+      "OPO3",
+      "OPO4",
+      "OPO5",
+      "OPO6"
+    ],
+    "Cause_of_Death_UNOS": [
+      "Anoxia",
+      "CVA/Stroke",
+      "Head Trauma",
+      "Infectious Disease - Viral",
+      "Sepsis",
+      "Cardiac - Other",
+      "Respiratory - Other",
+      "ESLD",
+      "CNS Tumor",
+      "Pneumonia",
+      "Cancer",
+      "Other",
+      "Unknown"
+    ],
+    "Mechanism_of_Death": [
+      "Cardiovascular",
+      "Natural Causes",
+      "ICH/Stroke",
+      "None of the Above",
+      "Blunt Injury",
+      "Drug Intoxication",
+      "Gun Shot Wound",
+      "Asphyxiation",
+      "Seizure",
+      "Drowning",
+      "Other",
+      "Unknown"
+    ],
+    "Circumstances_of_Death": [
+      "Natural Causes",
+      "None of the Above",
+      "Accident, Non-MVA",
+      "MVA",
+      "Suicide",
+      "Homicide",
+      "Other",
+      "Unknown"
+    ],
+    "Referral_DayofWeek": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "ABO_BloodType": [
+      "O",
+      "A",
+      "A1",
+      "A2",
+      "B",
+      "AB",
+      "A1B",
+      "A2B",
+      "Unknown"
+    ],
+    "ABO_Rh": [
+      "Positive",
+      "Negative",
+      "Unknown"
+    ]
+  },
+  "plots": {
+    "donation_funnel": "plots/eda/donation_funnel.png",
+    "organ_outcomes": "plots/eda/organ_outcomes.png",
+    "organ_count_dist": "plots/eda/organ_count_dist.png",
+    "yearly_trends": "plots/eda/yearly_trends.png",
+    "missingness_audit": "plots/eda/missingness_audit.png"
+  }
+}

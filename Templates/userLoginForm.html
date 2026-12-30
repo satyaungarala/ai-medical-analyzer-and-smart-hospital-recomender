@@ -1,0 +1,253 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrganPredict – User Login</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Your main stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        :root {
+            --teal-500: #14b8a6;
+            --teal-600: #0d9488;
+            --teal-700: #0f766e;
+            --slate-50:  #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --green-600: #16a34a;
+            --red-600:   #dc2626;
+            --amber-500: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(to bottom, var(--slate-50), white);
+            color: var(--slate-800);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .main-login-container {
+            max-width: 480px;
+            margin: 140px auto 80px;
+            padding: 40px 32px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            border: 1px solid var(--slate-200);
+        }
+
+        .main-login-container h1 {
+            font-size: 2.25rem;
+            color: var(--slate-800);
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .main-login-container .subtitle {
+            text-align: center;
+            color: var(--slate-600);
+            margin-bottom: 32px;
+            font-size: 1.05rem;
+        }
+
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 28px 0;
+        }
+
+        .messages li {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 0.97rem;
+            line-height: 1.5;
+        }
+
+        .messages .success { background: #ecfdf5; color: #065f46; border-left: 4px solid var(--green-600); }
+        .messages .error   { background: #fee2e2; color: #991b1b; border-left: 4px solid var(--red-600);   }
+        .messages .warning { background: #fffbeb; color: #92400e; border-left: 4px solid var(--amber-500); }
+
+        .login-form label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--slate-700);
+            font-size: 0.97rem;
+        }
+
+        .login-form input[type="text"],
+        .login-form input[type="password"] {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1px solid var(--slate-300);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: var(--teal-500);
+            box-shadow: 0 0 0 3px rgba(20,184,166,0.12);
+        }
+
+        .login-form .submit-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: var(--teal-600);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .login-form .submit-btn:hover {
+            background: var(--teal-700);
+            transform: translateY(-1px);
+        }
+
+        .extra-links {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--slate-600);
+        }
+
+        .extra-links a {
+            color: var(--teal-600);
+            font-weight: 500;
+        }
+
+        .extra-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm" id="navbar">
+        <div class="nav-container max-w-7xl mx-auto px-6 flex justify-between items-center h-20">
+            <a href="/" class="nav-logo flex items-center text-2xl font-bold text-teal-700">
+                <i class="fas fa-heartbeat text-teal-500 mr-3 text-3xl"></i>
+                OrganPredict
+            </a>
+
+            <div class="menu-toggle text-3xl cursor-pointer md:hidden" id="mobileMenu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <div class="nav-menu hidden md:flex items-center space-x-10" id="navMenu">
+                <a href="/" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">Home</a>
+                <a href="userLoginForm" class="nav-btn text-teal-600 font-semibold">User</a>
+                <a href="adminLoginForm" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">Admin</a>
+                <a href="userRegisterForm" class="nav-btn bg-teal-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-teal-700 transition shadow-sm">Register</a>
+                <a href="#about" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- User Login Section -->
+    <main class="main-login-container">
+        <!-- Top Banner Image -->
+        <div style="margin: -40px -32px 28px -32px; border-radius:16px 16px 0 0; overflow:hidden; max-height:180px;">
+            <img src="{% static 'images/org1.jpg' %}"
+                 alt="OrganPredict"
+                 style="width:100%; object-fit:cover; max-height:180px; display:block;">
+        </div>
+
+        <h1>User Login</h1>
+        <p class="subtitle">Sign in to view your transplant profile, match status, and updates.</p>
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}warning{% endif %}">
+                {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <form class="login-form" method="post" action="userLoginCheck">
+            {% csrf_token %}
+
+            <div>
+                <label for="userUsername">Username</label>
+                <input type="text" id="userUsername" name="userUsername" placeholder="Enter your username" required autofocus>
+            </div>
+
+            <div>
+                <label for="userPassword">Password</label>
+                <input type="password" id="userPassword" name="userPassword" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="submit-btn">Sign In</button>
+        </form>
+
+        <div class="extra-links">
+            <p>Don't have an account? <a href="userRegisterForm">Register here</a></p>
+            <!-- You can add Forgot Password later if needed -->
+            <!-- <p><a href="#">Forgot password?</a></p> -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>© 2025 OrganPredict. All rights reserved.</p>
+            <p class="mt-3 text-sm opacity-80">Confidentiality • Equity • Life-Saving Impact</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript (only mobile menu + scroll effect) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const navMenu   = document.getElementById('navMenu');
+            const navbar    = document.getElementById('navbar');
+
+            mobileMenu.addEventListener('click', () => {
+                navMenu.classList.toggle('hidden');
+                navMenu.classList.toggle('flex');
+                navMenu.classList.toggle('flex-col');
+                navMenu.classList.toggle('absolute');
+                navMenu.classList.toggle('top-20');
+                navMenu.classList.toggle('left-0');
+                navMenu.classList.toggle('right-0');
+                navMenu.classList.toggle('bg-white');
+                navMenu.classList.toggle('p-6');
+                navMenu.classList.toggle('shadow-lg');
+            });
+
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('shadow-md', window.scrollY > 50);
+            });
+        });
+    </script>
+
+</body>
+</html>

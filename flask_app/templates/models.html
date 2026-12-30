@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Models &amp; Global SHAP{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Model Benchmarks &amp; Global SHAP Explainability</h1>
+    <p>Stratified 70 / 10 / 20 train / validation / test split. Thresholds tuned strictly on validation set; all metrics reported on untouched test set.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-dark" href="{{ url_for('report_benchmark_pdf') }}">Download PDF Report</a>
+    <a class="btn btn-outline" href="{{ url_for('report_benchmark_json') }}">Export JSON</a>
+  </div>
+</div>
+
+<!-- Task & Mode Selectors -->
+<div class="card" style="padding:16px 20px;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:center;">
+    <div>
+      <div style="font-size:0.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Prediction Task</div>
+      <div class="tabs" style="margin:0;">
+        {% for tk in ['donor_selection', 'multi_organ'] %}
+          <a class="tab {% if task_key == tk %}active{% endif %}" href="{{ url_for('models_view', task=tk, mode=mode_key) }}">
+            {{ tasks_cfg[tk].title }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Feature Stage</div>
+      <div class="tabs" style="margin:0;">
+        {% for mk in ['referral', 'workflow'] %}
+          <a class="tab {% if mode_key == mk %}active{% endif %}" href="{{ url_for('models_view', task=task_key, mode=mk) }}">
+            {{ modes_cfg[mk].short_title }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="callout {% if mode_key == 'referral' %}callout-info{% else %}callout-warn{% endif %}">
+  <strong>{{ tasks_cfg[task_key].title }} — {{ modes_cfg[mode_key].title }}:</strong>
+  {{ modes_cfg[mode_key].description }}<br>
+  <span style="font-size:0.84rem;"><em>{{ modes_cfg[mode_key].caveat }}</em></span>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi accent">
+    <div class="label">Best Model (by ROC-AUC)</div>
+    <div class="value">{{ exp.best_model }}</div>
+    <div class="sub">{{ model_labels[exp.best_model] }}</div>
+  </div>
+  <div class="kpi blue">
+    <div class="label">Best ROC-AUC</div>
+    <div class="value">{{ "%.4f"|format(exp.best_roc_auc) }}</div>
+    <div class="sub">Untouched test set ({{ "{:,}".format(exp.n_test) }} rows)</div>
+  </div>
+  <div class="kpi violet">
+    <div class="label">Best PR-AUC (AP)</div>
+    <div class="value">{{ "%.4f"|format(exp.best_pr_auc) }}</div>
+    <div class="sub">Test positive rate: {{ "%.2f"|format(exp.positive_rate_test * 100) }}%</div>
+  </div>
+  <div class="kpi amber">
+    <div class="label">Feature Count</div>
+    <div class="value">{{ exp.n_features_raw }} → {{ exp.n_features_encoded }}</div>
+    <div class="sub">Raw inputs → one-hot encoded</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Test-Set Performance Comparison (Optimal F1 Threshold from Validation Set)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th class="num">ROC-AUC</th>
+          <th class="num">PR-AUC</th>
+          <th class="num">Brier</th>
+          <th class="num">Opt Thr</th>
+          <th class="num">F1 (Opt)</th>
+          <th class="num">Precision</th>
+          <th class="num">Recall</th>
+          <th class="num">Specificity</th>
+          <th class="num">Accuracy</th>
+          <th class="num">F1 (@0.50)</th>
+          <th class="num">Train (s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in exp.results %}
+          <tr class="{% if r.model == exp.best_model %}best-row{% endif %}">
+            <td>
+              <strong>{{ r.label }}</strong>
+              {% if r.model == exp.best_model %}
+                <span class="badge badge-green">Best</span>
+              {% endif %}
+            </td>
+            <td class="num"><strong>{{ "%.4f"|format(r.roc_auc) }}</strong></td>
+            <td class="num">{{ "%.4f"|format(r.pr_auc) }}</td>
+            <td class="num">{{ "%.4f"|format(r.brier) }}</td>
+            <td class="num">{{ "%.3f"|format(r.optimal_threshold) }}</td>
+            <td class="num"><strong>{{ "%.4f"|format(r.optimal.f1) }}</strong></td>
+            <td class="num">{{ "%.4f"|format(r.optimal.precision) }}</td>
+            <td class="num">{{ "%.4f"|format(r.optimal.recall) }}</td>
+            <td class="num">{{ "%.4f"|format(r.optimal.specificity) }}</td>
+            <td class="num">{{ "%.4f"|format(r.optimal.accuracy) }}</td>
+            <td class="num">{{ "%.4f"|format(r.default.f1) }}</td>
+            <td class="num">{{ "%.1f"|format(r.train_seconds) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>ROC Curves</h2>
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=exp.plots.roc) }}" alt="ROC Curves">
+  </div>
+  <div class="card">
+    <h2>Precision-Recall Curves</h2>
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=exp.plots.pr) }}" alt="PR Curves">
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Metric Comparison</h2>
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=exp.plots.comparison) }}" alt="Model Comparison">
+  </div>
+  <div class="card">
+    <h2>Confusion Matrices (Test Set @ Optimal F1 Thr)</h2>
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=exp.plots.confusion_matrices) }}" alt="Confusion Matrices">
+  </div>
+</div>
+
+<div class="card">
+  <h2>Global SHAP Explainability ({{ exp.primary_shap_model }} — {{ exp.primary_shap_space }} space)</h2>
+  <div class="grid-2">
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=exp.plots.shap_bar) }}" alt="Global SHAP Bar">
+    <img class="chart-img" src="{{ url_for('serve_artifact', filename=exp.plots.shap_summary) }}" alt="Global SHAP Beeswarm">
+  </div>
+
+  <h3>Top 15 Global Features by Model</h3>
+  <div class="tabs">
+    {% for mn in model_names %}
+      {% if mn in exp.global_shap %}
+        <button type="button" class="tab {% if mn == exp.primary_shap_model %}active{% endif %}" data-shap-tab="{{ mn }}">
+          {{ mn }} ({{ exp.global_shap[mn].space }})
+        </button>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% for mn in model_names %}
+    {% if mn in exp.global_shap %}
+      {% set gs = exp.global_shap[mn] %}
+      <div class="table-wrap {% if mn != exp.primary_shap_model %}hidden{% endif %}" data-shap-panel="{{ mn }}">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Feature</th>
+              <th class="num">Mean |SHAP| ({{ gs.space }})</th>
+              <th class="num">Evaluated Samples</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in gs.top_features %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ f.feature }}</strong></td>
+                <td class="num pos-val">{{ "%.5f"|format(f.mean_abs_shap) }}</td>
+                <td class="num">{{ gs.sample_size }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Included Features ({{ exp.n_features_raw }} Raw)</h2>
+    <p style="font-size:0.86rem;"><strong>Numeric:</strong> {{ exp.features_included.numeric|join(", ") }}</p>
+    <p style="font-size:0.86rem;"><strong>Binary:</strong> {{ exp.features_included.binary|join(", ") }}</p>
+    <p style="font-size:0.86rem;"><strong>Categorical:</strong> {{ exp.features_included.categorical|join(", ") }}</p>
+  </div>
+  <div class="card">
+    <h2>Excluded Features &amp; Leakage Rationale</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Column</th><th>Reason Excluded</th></tr></thead>
+        <tbody>
+          {% for ex in exp.features_excluded %}
+            <tr>
+              <td><code>{{ ex.feature }}</code></td>
+              <td>{{ ex.reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

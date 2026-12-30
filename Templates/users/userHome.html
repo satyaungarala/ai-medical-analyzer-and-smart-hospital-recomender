@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrganPredict – Your Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        :root {
+            --teal-500: #14b8a6;
+            --teal-600: #0d9488;
+            --teal-700: #0f766e;
+            --slate-50:  #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --green-600: #16a34a;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(to bottom, var(--slate-50), white);
+            color: var(--slate-800);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero-section {
+            padding: 160px 0 100px;
+            background: linear-gradient(135deg, rgba(20,184,166,0.06) 0%, white 100%);
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 7vw, 4.2rem);
+            color: var(--slate-800);
+            margin-bottom: 1.2rem;
+            line-height: 1.1;
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            color: var(--slate-600);
+            max-width: 720px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            padding: 32px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            font-size: 1.75rem;
+            color: var(--slate-800);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card p, .card li {
+            font-size: 1.05rem;
+            color: var(--slate-700);
+            line-height: 1.6;
+        }
+
+        .card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .card li {
+            margin-bottom: 12px;
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .card li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--green-600);
+            font-weight: bold;
+        }
+
+        .welcome-message {
+            text-align: center;
+            font-size: 1.4rem;
+            color: var(--slate-700);
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm" id="navbar">
+        <div class="nav-container">
+            <a href="userHome" class="nav-logo">
+                <i class="fas fa-heartbeat"></i>
+                OrganPredict
+            </a>
+
+            <div class="menu-toggle" id="mobileMenu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <div class="nav-menu" id="navMenu">
+                <a href="userHome" class="nav-btn active">Home</a>
+                <a href="training" class="nav-btn">Training</a>
+                <a href="prediction" class="nav-btn">Prediction</a>
+                <a href="dataset" class="nav-btn">Dataset</a>
+                <a href="log" class="nav-btn" style="color: #dc2626;">Logout</a>
+                <a href="#about" class="nav-btn">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Welcome -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Your Dashboard</h1>
+            <p>Manage your transplant profile, explore resources, and stay informed with AI-powered insights.</p>
+            <!-- Hero Image -->
+            <div style="margin-top: 48px; max-width: 860px; margin-left: auto; margin-right: auto;">
+                <img src="{% static 'images/org1.jpg' %}"
+                     alt="Organ Transplant Team"
+                     style="width:100%; border-radius:18px; box-shadow:0 20px 50px rgba(0,0,0,0.13); object-fit:cover; max-height:380px;">
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Dashboard Content -->
+    <div class="dashboard-grid">
+
+        <div class="card">
+            <h2><i class="fas fa-user-circle"></i> User Overview</h2>
+            <p class="welcome-message">
+                Welcome back! Here's your central hub for all transplant-related information and tools.
+            </p>
+            <img src="{% static 'images/org2.webp' %}"
+                 alt="Medical team collaborating"
+                 style="width:100%; border-radius:12px; margin-bottom:20px; object-fit:cover; max-height:220px; box-shadow:0 6px 20px rgba(0,0,0,0.08);">
+            <p>
+                From this dashboard you can:
+            </p>
+            <ul>
+                <li>View and update your personal & medical profile</li>
+                <li>Access educational content about organ donation</li>
+                <li>Request compatibility predictions</li>
+                <li>Track your status and receive important updates</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-star"></i> Key Features</h2>
+            <ul>
+                <li>Secure profile management with latest medical details</li>
+                <li>Training resources — guides, videos, FAQs</li>
+                <li>Advanced ML-based donor compatibility prediction</li>
+                <li>Real-time progress tracking in the transplant journey</li>
+                <li>Personalized alerts & notifications</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-tools"></i> Your Tools & Resources</h2>
+            <ul>
+                <li>Live status updates on your transplant profile</li>
+                <li>Interactive explanations of machine learning predictions</li>
+                <li>Secure messaging with transplant coordinators</li>
+                <li>Personalized recommendations and reminders</li>
+                <li>Access to educational materials and success stories</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-lightbulb"></i> Quick Actions</h2>
+            <div style="display: grid; gap: 16px; margin-top: 24px;">
+                <a href="prediction" class="inline-block bg-teal-600 text-white py-4 px-6 rounded-xl text-center font-medium hover:bg-teal-700 transition">
+                    <i class="fas fa-brain mr-2"></i> Request New Prediction
+                </a>
+                <a href="training" class="inline-block bg-slate-700 text-white py-4 px-6 rounded-xl text-center font-medium hover:bg-slate-800 transition">
+                    <i class="fas fa-book mr-2"></i> Explore Training Resources
+                </a>
+                <a href="dataset" class="inline-block bg-slate-600 text-white py-4 px-6 rounded-xl text-center font-medium hover:bg-slate-700 transition">
+                    <i class="fas fa-database mr-2"></i> View Dataset Information
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>© 2025 OrganPredict. All rights reserved.</p>
+            <p class="mt-3 text-sm opacity-80">Confidentiality • Equity • Life-Saving Impact</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript (only mobile menu + scroll effect) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const navMenu   = document.getElementById('navMenu');
+            const navbar    = document.getElementById('navbar');
+
+            mobileMenu.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+            });
+
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('scrolled', window.scrollY > 50);
+            });
+        });
+    </script>
+
+</body>
+</html>

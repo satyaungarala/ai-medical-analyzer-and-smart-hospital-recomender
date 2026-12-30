@@ -1,0 +1,2339 @@
+{
+  "generated_at": "2026-12-30 16:09:36 UTC",
+  "total_training_seconds": 147.23,
+  "dataset_path": "referrals.csv",
+  "total_rows": 133101,
+  "total_columns": 38,
+  "tasks": {
+    "donor_selection": {
+      "key": "donor_selection",
+      "title": "Donor Selection",
+      "short_title": "Donor Selection",
+      "target_col": "target_donor_selection",
+      "positive_label": "Selected (Procured Donor)",
+      "negative_label": "Not Selected (Not Procured)",
+      "description": "Predicts whether a referred patient progresses to actual organ procurement (procured == True)."
+    },
+    "multi_organ": {
+      "key": "multi_organ",
+      "title": "Multi-Organ Transplantation",
+      "short_title": "Multi-Organ (2+)",
+      "target_col": "target_multi_organ",
+      "positive_label": "Multi-Organ Transplant (2+ Organs)",
+      "negative_label": "0 or 1 Organ Transplanted",
+      "description": "Predicts whether a referral results in at least 2 distinct organs transplanted across the 8 ORCHID outcome_* fields."
+    }
+  },
+  "modes": {
+    "referral": {
+      "key": "referral",
+      "title": "Referral Stage (Leakage-Free)",
+      "short_title": "Referral (Leakage-Free)",
+      "description": "Uses only pre-procurement clinical, demographic, and referral-context features. Excludes post-referral workflow actions (approached, authorized), procurement fields (Procured_Year, time_procured), organ outcomes, and heavily downstream-missing blood typing (ABO_BloodType, ABO_Rh).",
+      "caveat": "Note: In ORCHID, brain_death and retrospective missingness in Cause/Mechanism/Height still reflect real-world clinical workup depth recorded in the registry."
+    },
+    "workflow": {
+      "key": "workflow",
+      "title": "Workflow Stage (Post-Approach / Auth)",
+      "short_title": "Workflow (Post-Approach)",
+      "description": "Optional operational stage adding approach/authorization status, blood typing (ABO_BloodType, ABO_Rh), and pre-procurement timing intervals. Direct targets (procured, transplanted, Procured_Year, time_procured, outcome_*) remain strictly excluded.",
+      "caveat": "Because no referral in ORCHID is procured without authorization (0 / 121,112), this mode reflects late-stage pre-procurement prediction and must not be confused with early referral screening."
+    }
+  },
+  "models": {
+    "LR": "Logistic Regression",
+    "RF": "Random Forest",
+    "XGB": "XGBoost",
+    "ANN": "Artificial Neural Network (MLP)"
+  },
+  "experiments": {
+    "donor_selection": {
+      "referral": {
+        "task": "donor_selection",
+        "mode": "referral",
+        "n_train": 93170,
+        "n_val": 13310,
+        "n_test": 26621,
+        "n_features_raw": 17,
+        "n_features_encoded": 63,
+        "positive_rate_train": 0.0714,
+        "positive_rate_test": 0.0714,
+        "best_model": "XGB",
+        "best_roc_auc": 0.9813,
+        "best_pr_auc": 0.8013,
+        "results": [
+          {
+            "model": "LR",
+            "label": "Logistic Regression",
+            "roc_auc": 0.9666,
+            "pr_auc": 0.7416,
+            "brier": 0.031,
+            "optimal_threshold": 0.2805,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9579,
+              "precision": 0.7241,
+              "recall": 0.6632,
+              "specificity": 0.9806,
+              "f1": 0.6923,
+              "tn": 24241,
+              "fp": 480,
+              "fn": 640,
+              "tp": 1260
+            },
+            "optimal": {
+              "threshold": 0.2805,
+              "accuracy": 0.9564,
+              "precision": 0.6671,
+              "recall": 0.7763,
+              "specificity": 0.9702,
+              "f1": 0.7176,
+              "tn": 23985,
+              "fp": 736,
+              "fn": 425,
+              "tp": 1475
+            },
+            "train_seconds": 0.52
+          },
+          {
+            "model": "RF",
+            "label": "Random Forest",
+            "roc_auc": 0.9759,
+            "pr_auc": 0.7696,
+            "brier": 0.0291,
+            "optimal_threshold": 0.281,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9612,
+              "precision": 0.7719,
+              "recall": 0.6484,
+              "specificity": 0.9853,
+              "f1": 0.7048,
+              "tn": 24357,
+              "fp": 364,
+              "fn": 668,
+              "tp": 1232
+            },
+            "optimal": {
+              "threshold": 0.281,
+              "accuracy": 0.9589,
+              "precision": 0.6766,
+              "recall": 0.8137,
+              "specificity": 0.9701,
+              "f1": 0.7388,
+              "tn": 23982,
+              "fp": 739,
+              "fn": 354,
+              "tp": 1546
+            },
+            "train_seconds": 6.56
+          },
+          {
+            "model": "XGB",
+            "label": "XGBoost",
+            "roc_auc": 0.9813,
+            "pr_auc": 0.8013,
+            "brier": 0.0259,
+            "optimal_threshold": 0.3293,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9646,
+              "precision": 0.758,
+              "recall": 0.74,
+              "specificity": 0.9818,
+              "f1": 0.7489,
+              "tn": 24272,
+              "fp": 449,
+              "fn": 494,
+              "tp": 1406
+            },
+            "optimal": {
+              "threshold": 0.3293,
+              "accuracy": 0.963,
+              "precision": 0.7061,
+              "recall": 0.8258,
+              "specificity": 0.9736,
+              "f1": 0.7613,
+              "tn": 24068,
+              "fp": 653,
+              "fn": 331,
+              "tp": 1569
+            },
+            "train_seconds": 1.97
+          },
+          {
+            "model": "ANN",
+            "label": "Artificial Neural Network (MLP)",
+            "roc_auc": 0.9741,
+            "pr_auc": 0.758,
+            "brier": 0.0291,
+            "optimal_threshold": 0.3105,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9597,
+              "precision": 0.7311,
+              "recall": 0.6884,
+              "specificity": 0.9805,
+              "f1": 0.7091,
+              "tn": 24240,
+              "fp": 481,
+              "fn": 592,
+              "tp": 1308
+            },
+            "optimal": {
+              "threshold": 0.3105,
+              "accuracy": 0.9573,
+              "precision": 0.6687,
+              "recall": 0.7958,
+              "specificity": 0.9697,
+              "f1": 0.7267,
+              "tn": 23972,
+              "fp": 749,
+              "fn": 388,
+              "tp": 1512
+            },
+            "train_seconds": 11.98
+          }
+        ],
+        "primary_shap_model": "XGB",
+        "primary_shap_space": "log-odds",
+        "global_shap": {
+          "XGB": {
+            "space": "log-odds",
+            "base_value": -2.62682,
+            "sample_size": 1000,
+            "top_features": [
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 1.60244
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 1.01567
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.68802
+              },
+              {
+                "encoded": "num__BMI",
+                "feature": "BMI (kg/m\u00b2)",
+                "mean_abs_shap": 0.6363
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.47299
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.31077
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.20763
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.20604
+              },
+              {
+                "encoded": "num__HeightIn",
+                "feature": "Height (in)",
+                "mean_abs_shap": 0.18801
+              },
+              {
+                "encoded": "cat__OPO_OPO4",
+                "feature": "OPO Region: OPO4",
+                "mean_abs_shap": 0.18235
+              },
+              {
+                "encoded": "cat__Race_White / Caucasian",
+                "feature": "Race / Ethnicity: White / Caucasian",
+                "mean_abs_shap": 0.15538
+              },
+              {
+                "encoded": "num__Referral_Year",
+                "feature": "Referral Year",
+                "mean_abs_shap": 0.12893
+              },
+              {
+                "encoded": "cat__OPO_OPO6",
+                "feature": "OPO Region: OPO6",
+                "mean_abs_shap": 0.11935
+              },
+              {
+                "encoded": "cat__OPO_OPO2",
+                "feature": "OPO Region: OPO2",
+                "mean_abs_shap": 0.09722
+              },
+              {
+                "encoded": "num__WeightKg",
+                "feature": "Weight (kg)",
+                "mean_abs_shap": 0.08568
+              }
+            ]
+          },
+          "RF": {
+            "space": "probability",
+            "base_value": 0.07135,
+            "sample_size": 300,
+            "top_features": [
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.05977
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.02155
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.00888
+              },
+              {
+                "encoded": "num__BMI",
+                "feature": "BMI (kg/m\u00b2)",
+                "mean_abs_shap": 0.0083
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.00791
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.00791
+              },
+              {
+                "encoded": "num__HeightIn",
+                "feature": "Height (in)",
+                "mean_abs_shap": 0.00693
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.00488
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Head Trauma",
+                "feature": "Cause of Death (UNOS): Head Trauma",
+                "mean_abs_shap": 0.00481
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_ICH/Stroke",
+                "feature": "Mechanism of Death: ICH/Stroke",
+                "mean_abs_shap": 0.0044
+              },
+              {
+                "encoded": "cat__OPO_OPO6",
+                "feature": "OPO Region: OPO6",
+                "mean_abs_shap": 0.00428
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_CVA/Stroke",
+                "feature": "Cause of Death (UNOS): CVA/Stroke",
+                "mean_abs_shap": 0.00426
+              },
+              {
+                "encoded": "bin__Eye_Referral",
+                "feature": "Eye Referral",
+                "mean_abs_shap": 0.00367
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.00366
+              },
+              {
+                "encoded": "cat__OPO_OPO5",
+                "feature": "OPO Region: OPO5",
+                "mean_abs_shap": 0.00349
+              }
+            ]
+          },
+          "LR": {
+            "space": "log-odds",
+            "base_value": -6.09298,
+            "sample_size": 1000,
+            "top_features": [
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 1.15716
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.95815
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.92336
+              },
+              {
+                "encoded": "cat__Gender_M",
+                "feature": "Gender: M",
+                "mean_abs_shap": 0.74508
+              },
+              {
+                "encoded": "cat__Gender_F",
+                "feature": "Gender: F",
+                "mean_abs_shap": 0.6676
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.65425
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.60903
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.51835
+              },
+              {
+                "encoded": "cat__OPO_OPO4",
+                "feature": "OPO Region: OPO4",
+                "mean_abs_shap": 0.38277
+              },
+              {
+                "encoded": "cat__Race_Black / African American",
+                "feature": "Race / Ethnicity: Black / African American",
+                "mean_abs_shap": 0.37784
+              },
+              {
+                "encoded": "cat__OPO_OPO6",
+                "feature": "OPO Region: OPO6",
+                "mean_abs_shap": 0.29228
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.26016
+              },
+              {
+                "encoded": "cat__OPO_OPO2",
+                "feature": "OPO Region: OPO2",
+                "mean_abs_shap": 0.19282
+              },
+              {
+                "encoded": "cat__OPO_OPO3",
+                "feature": "OPO Region: OPO3",
+                "mean_abs_shap": 0.19251
+              },
+              {
+                "encoded": "cat__Race_Hispanic",
+                "feature": "Race / Ethnicity: Hispanic",
+                "mean_abs_shap": 0.18872
+              }
+            ]
+          },
+          "ANN": {
+            "space": "probability",
+            "base_value": 0.02516,
+            "sample_size": 50,
+            "top_features": [
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.04752
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.01363
+              },
+              {
+                "encoded": "num__BMI",
+                "feature": "BMI (kg/m\u00b2)",
+                "mean_abs_shap": 0.01213
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.01171
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.00767
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.00724
+              },
+              {
+                "encoded": "num__WeightKg",
+                "feature": "Weight (kg)",
+                "mean_abs_shap": 0.00714
+              },
+              {
+                "encoded": "cat__Gender_M",
+                "feature": "Gender: M",
+                "mean_abs_shap": 0.00625
+              },
+              {
+                "encoded": "num__Referral_Year",
+                "feature": "Referral Year",
+                "mean_abs_shap": 0.00577
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.00527
+              },
+              {
+                "encoded": "cat__OPO_OPO1",
+                "feature": "OPO Region: OPO1",
+                "mean_abs_shap": 0.00468
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.0046
+              },
+              {
+                "encoded": "bin__Eye_Referral",
+                "feature": "Eye Referral",
+                "mean_abs_shap": 0.0045
+              },
+              {
+                "encoded": "num__Referral_Month",
+                "feature": "Referral Month",
+                "mean_abs_shap": 0.00379
+              },
+              {
+                "encoded": "cat__OPO_OPO3",
+                "feature": "OPO Region: OPO3",
+                "mean_abs_shap": 0.00357
+              }
+            ]
+          }
+        },
+        "plots": {
+          "roc": "plots/donor_selection/referral/roc_curves.png",
+          "pr": "plots/donor_selection/referral/pr_curves.png",
+          "comparison": "plots/donor_selection/referral/model_comparison.png",
+          "confusion_matrices": "plots/donor_selection/referral/confusion_matrices.png",
+          "shap_bar": "plots/donor_selection/referral/shap_bar.png",
+          "shap_summary": "plots/donor_selection/referral/shap_summary.png"
+        },
+        "features_included": {
+          "numeric": [
+            "Age",
+            "HeightIn",
+            "WeightKg",
+            "BMI",
+            "Referral_Year",
+            "Referral_Month",
+            "Referral_Hour"
+          ],
+          "binary": [
+            "brain_death",
+            "Tissue_Referral",
+            "Eye_Referral"
+          ],
+          "categorical": [
+            "Gender",
+            "Race",
+            "OPO",
+            "Cause_of_Death_UNOS",
+            "Mechanism_of_Death",
+            "Circumstances_of_Death",
+            "Referral_DayofWeek"
+          ]
+        },
+        "features_excluded": [
+          {
+            "feature": "PatientID",
+            "reason": "Unique identifier \u2014 excluded to prevent memorization."
+          },
+          {
+            "feature": "HospitalID",
+            "reason": "High-cardinality identifier (557 hospitals) \u2014 excluded to prevent overfitting."
+          },
+          {
+            "feature": "Cause_of_Death_OPO",
+            "reason": "75.7% missing with 80 free-text values; largely redundant with UNOS coding."
+          },
+          {
+            "feature": "procured",
+            "reason": "Direct target variable (Donor Selection)."
+          },
+          {
+            "feature": "transplanted",
+            "reason": "Post-procurement outcome variable (direct leakage)."
+          },
+          {
+            "feature": "Procured_Year",
+            "reason": "Populated only when procured (direct target leakage)."
+          },
+          {
+            "feature": "time_procured",
+            "reason": "Populated only when procured (direct target leakage)."
+          },
+          {
+            "feature": "time_asystole",
+            "reason": "Missingness diverges sharply between DCD and DBD pathways."
+          },
+          {
+            "feature": "time_brain_death",
+            "reason": "96.6% missing in non-procured vs 19.8% in procured (informative missingness)."
+          },
+          {
+            "feature": "outcome_* (8 columns)",
+            "reason": "Post-procurement organ outcomes used to derive Multi-Organ target."
+          },
+          {
+            "feature": "approached",
+            "reason": "Post-referral administrative action \u2014 included only in Workflow mode."
+          },
+          {
+            "feature": "authorized",
+            "reason": "Post-approach consent status (0/121,112 procured if False) \u2014 Workflow mode only."
+          },
+          {
+            "feature": "time_approached",
+            "reason": "Post-referral timestamp \u2014 used only as interval in Workflow mode."
+          },
+          {
+            "feature": "time_authorized",
+            "reason": "Post-approach timestamp \u2014 used only as interval in Workflow mode."
+          },
+          {
+            "feature": "ABO_BloodType",
+            "reason": "93.0% missing in non-procured vs 0.0% in procured (workup leakage) \u2014 Workflow mode only."
+          },
+          {
+            "feature": "ABO_Rh",
+            "reason": "97.0% missing in non-procured vs 47.1% in procured (workup leakage) \u2014 Workflow mode only."
+          }
+        ],
+        "elapsed_seconds": 48.48
+      },
+      "workflow": {
+        "task": "donor_selection",
+        "mode": "workflow",
+        "n_train": 93170,
+        "n_val": 13310,
+        "n_test": 26621,
+        "n_features_raw": 23,
+        "n_features_encoded": 79,
+        "positive_rate_train": 0.0714,
+        "positive_rate_test": 0.0714,
+        "best_model": "RF",
+        "best_roc_auc": 0.9974,
+        "best_pr_auc": 0.9546,
+        "results": [
+          {
+            "model": "LR",
+            "label": "Logistic Regression",
+            "roc_auc": 0.9972,
+            "pr_auc": 0.9483,
+            "brier": 0.0088,
+            "optimal_threshold": 0.3954,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9881,
+              "precision": 0.8819,
+              "recall": 0.9626,
+              "specificity": 0.9901,
+              "f1": 0.9205,
+              "tn": 24476,
+              "fp": 245,
+              "fn": 71,
+              "tp": 1829
+            },
+            "optimal": {
+              "threshold": 0.3954,
+              "accuracy": 0.9883,
+              "precision": 0.8697,
+              "recall": 0.9837,
+              "specificity": 0.9887,
+              "f1": 0.9232,
+              "tn": 24441,
+              "fp": 280,
+              "fn": 31,
+              "tp": 1869
+            },
+            "train_seconds": 0.67
+          },
+          {
+            "model": "RF",
+            "label": "Random Forest",
+            "roc_auc": 0.9974,
+            "pr_auc": 0.9546,
+            "brier": 0.0091,
+            "optimal_threshold": 0.5567,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9886,
+              "precision": 0.8667,
+              "recall": 0.9926,
+              "specificity": 0.9883,
+              "f1": 0.9254,
+              "tn": 24431,
+              "fp": 290,
+              "fn": 14,
+              "tp": 1886
+            },
+            "optimal": {
+              "threshold": 0.5567,
+              "accuracy": 0.9887,
+              "precision": 0.8752,
+              "recall": 0.9821,
+              "specificity": 0.9892,
+              "f1": 0.9256,
+              "tn": 24455,
+              "fp": 266,
+              "fn": 34,
+              "tp": 1866
+            },
+            "train_seconds": 4.09
+          },
+          {
+            "model": "XGB",
+            "label": "XGBoost",
+            "roc_auc": 0.9974,
+            "pr_auc": 0.9531,
+            "brier": 0.0084,
+            "optimal_threshold": 0.4659,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.989,
+              "precision": 0.8869,
+              "recall": 0.97,
+              "specificity": 0.9905,
+              "f1": 0.9266,
+              "tn": 24486,
+              "fp": 235,
+              "fn": 57,
+              "tp": 1843
+            },
+            "optimal": {
+              "threshold": 0.4659,
+              "accuracy": 0.9889,
+              "precision": 0.8794,
+              "recall": 0.9789,
+              "specificity": 0.9897,
+              "f1": 0.9265,
+              "tn": 24466,
+              "fp": 255,
+              "fn": 40,
+              "tp": 1860
+            },
+            "train_seconds": 2.44
+          },
+          {
+            "model": "ANN",
+            "label": "Artificial Neural Network (MLP)",
+            "roc_auc": 0.9971,
+            "pr_auc": 0.9465,
+            "brier": 0.009,
+            "optimal_threshold": 0.317,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9879,
+              "precision": 0.8753,
+              "recall": 0.9679,
+              "specificity": 0.9894,
+              "f1": 0.9193,
+              "tn": 24459,
+              "fp": 262,
+              "fn": 61,
+              "tp": 1839
+            },
+            "optimal": {
+              "threshold": 0.317,
+              "accuracy": 0.9882,
+              "precision": 0.8598,
+              "recall": 0.9974,
+              "specificity": 0.9875,
+              "f1": 0.9235,
+              "tn": 24412,
+              "fp": 309,
+              "fn": 5,
+              "tp": 1895
+            },
+            "train_seconds": 3.76
+          }
+        ],
+        "primary_shap_model": "RF",
+        "primary_shap_space": "probability",
+        "global_shap": {
+          "XGB": {
+            "space": "log-odds",
+            "base_value": -2.67012,
+            "sample_size": 1000,
+            "top_features": [
+              {
+                "encoded": "bin__authorized",
+                "feature": "Authorization Granted",
+                "mean_abs_shap": 3.60787
+              },
+              {
+                "encoded": "cat__ABO_BloodType_Unknown",
+                "feature": "ABO Blood Type: Unknown",
+                "mean_abs_shap": 2.26822
+              },
+              {
+                "encoded": "bin__approached",
+                "feature": "Approached for Donation",
+                "mean_abs_shap": 1.20868
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.37551
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.19887
+              },
+              {
+                "encoded": "num__BMI",
+                "feature": "BMI (kg/m\u00b2)",
+                "mean_abs_shap": 0.17723
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.11445
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.09818
+              },
+              {
+                "encoded": "num__ref_to_approach_hours",
+                "feature": "Referral \u2192 Approach (hrs)",
+                "mean_abs_shap": 0.09597
+              },
+              {
+                "encoded": "num__HeightIn",
+                "feature": "Height (in)",
+                "mean_abs_shap": 0.07049
+              },
+              {
+                "encoded": "num__WeightKg",
+                "feature": "Weight (kg)",
+                "mean_abs_shap": 0.06079
+              },
+              {
+                "encoded": "num__Referral_Month",
+                "feature": "Referral Month",
+                "mean_abs_shap": 0.05971
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.04864
+              },
+              {
+                "encoded": "num__Referral_Hour",
+                "feature": "Referral Hour (0-23)",
+                "mean_abs_shap": 0.04271
+              },
+              {
+                "encoded": "num__approach_to_auth_hours",
+                "feature": "Approach \u2192 Auth (hrs)",
+                "mean_abs_shap": 0.03814
+              }
+            ]
+          },
+          "RF": {
+            "space": "probability",
+            "base_value": 0.07135,
+            "sample_size": 300,
+            "top_features": [
+              {
+                "encoded": "bin__authorized",
+                "feature": "Authorization Granted",
+                "mean_abs_shap": 0.0415
+              },
+              {
+                "encoded": "cat__ABO_BloodType_Unknown",
+                "feature": "ABO Blood Type: Unknown",
+                "mean_abs_shap": 0.02737
+              },
+              {
+                "encoded": "bin__approached",
+                "feature": "Approached for Donation",
+                "mean_abs_shap": 0.01811
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.01693
+              },
+              {
+                "encoded": "cat__ABO_BloodType_O",
+                "feature": "ABO Blood Type: O",
+                "mean_abs_shap": 0.00731
+              },
+              {
+                "encoded": "cat__ABO_Rh_Unknown",
+                "feature": "ABO Rh Factor: Unknown",
+                "mean_abs_shap": 0.00672
+              },
+              {
+                "encoded": "num__ref_to_approach_hours",
+                "feature": "Referral \u2192 Approach (hrs)",
+                "mean_abs_shap": 0.00618
+              },
+              {
+                "encoded": "num__approach_to_auth_hours",
+                "feature": "Approach \u2192 Auth (hrs)",
+                "mean_abs_shap": 0.00581
+              },
+              {
+                "encoded": "cat__ABO_BloodType_A1",
+                "feature": "ABO Blood Type: A1",
+                "mean_abs_shap": 0.00408
+              },
+              {
+                "encoded": "cat__ABO_Rh_Positive",
+                "feature": "ABO Rh Factor: Positive",
+                "mean_abs_shap": 0.00385
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.00383
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.00287
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.00216
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.00212
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.00168
+              }
+            ]
+          },
+          "LR": {
+            "space": "log-odds",
+            "base_value": -13.67077,
+            "sample_size": 1000,
+            "top_features": [
+              {
+                "encoded": "cat__ABO_BloodType_Unknown",
+                "feature": "ABO Blood Type: Unknown",
+                "mean_abs_shap": 1.23217
+              },
+              {
+                "encoded": "bin__authorized",
+                "feature": "Authorization Granted",
+                "mean_abs_shap": 1.09175
+              },
+              {
+                "encoded": "cat__Gender_M",
+                "feature": "Gender: M",
+                "mean_abs_shap": 0.85535
+              },
+              {
+                "encoded": "cat__Gender_F",
+                "feature": "Gender: F",
+                "mean_abs_shap": 0.82134
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.64532
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.5849
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.45322
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.45167
+              },
+              {
+                "encoded": "cat__Race_White / Caucasian",
+                "feature": "Race / Ethnicity: White / Caucasian",
+                "mean_abs_shap": 0.41079
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Natural Causes",
+                "feature": "Circumstances of Death: Natural Causes",
+                "mean_abs_shap": 0.36524
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.35931
+              },
+              {
+                "encoded": "bin__approached",
+                "feature": "Approached for Donation",
+                "mean_abs_shap": 0.34022
+              },
+              {
+                "encoded": "cat__Race_Black / African American",
+                "feature": "Race / Ethnicity: Black / African American",
+                "mean_abs_shap": 0.3213
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.28083
+              },
+              {
+                "encoded": "num__WeightKg",
+                "feature": "Weight (kg)",
+                "mean_abs_shap": 0.25971
+              }
+            ]
+          },
+          "ANN": {
+            "space": "probability",
+            "base_value": 0.08417,
+            "sample_size": 50,
+            "top_features": [
+              {
+                "encoded": "bin__authorized",
+                "feature": "Authorization Granted",
+                "mean_abs_shap": 0.05416
+              },
+              {
+                "encoded": "cat__ABO_BloodType_Unknown",
+                "feature": "ABO Blood Type: Unknown",
+                "mean_abs_shap": 0.0428
+              },
+              {
+                "encoded": "bin__approached",
+                "feature": "Approached for Donation",
+                "mean_abs_shap": 0.02228
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.01408
+              },
+              {
+                "encoded": "cat__ABO_BloodType_A1",
+                "feature": "ABO Blood Type: A1",
+                "mean_abs_shap": 0.00611
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.00522
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.0046
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.0036
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.00245
+              },
+              {
+                "encoded": "cat__OPO_OPO1",
+                "feature": "OPO Region: OPO1",
+                "mean_abs_shap": 0.00212
+              },
+              {
+                "encoded": "cat__Race_Black / African American",
+                "feature": "Race / Ethnicity: Black / African American",
+                "mean_abs_shap": 0.00179
+              },
+              {
+                "encoded": "cat__OPO_OPO4",
+                "feature": "OPO Region: OPO4",
+                "mean_abs_shap": 0.00164
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Cardiovascular",
+                "feature": "Mechanism of Death: Cardiovascular",
+                "mean_abs_shap": 0.00144
+              },
+              {
+                "encoded": "cat__Gender_M",
+                "feature": "Gender: M",
+                "mean_abs_shap": 0.00143
+              },
+              {
+                "encoded": "cat__ABO_BloodType_O",
+                "feature": "ABO Blood Type: O",
+                "mean_abs_shap": 0.0013
+              }
+            ]
+          }
+        },
+        "plots": {
+          "roc": "plots/donor_selection/workflow/roc_curves.png",
+          "pr": "plots/donor_selection/workflow/pr_curves.png",
+          "comparison": "plots/donor_selection/workflow/model_comparison.png",
+          "confusion_matrices": "plots/donor_selection/workflow/confusion_matrices.png",
+          "shap_bar": "plots/donor_selection/workflow/shap_bar.png",
+          "shap_summary": "plots/donor_selection/workflow/shap_summary.png"
+        },
+        "features_included": {
+          "numeric": [
+            "Age",
+            "HeightIn",
+            "WeightKg",
+            "BMI",
+            "Referral_Year",
+            "Referral_Month",
+            "Referral_Hour",
+            "ref_to_approach_hours",
+            "approach_to_auth_hours"
+          ],
+          "binary": [
+            "brain_death",
+            "Tissue_Referral",
+            "Eye_Referral",
+            "approached",
+            "authorized"
+          ],
+          "categorical": [
+            "Gender",
+            "Race",
+            "OPO",
+            "Cause_of_Death_UNOS",
+            "Mechanism_of_Death",
+            "Circumstances_of_Death",
+            "Referral_DayofWeek",
+            "ABO_BloodType",
+            "ABO_Rh"
+          ]
+        },
+        "features_excluded": [
+          {
+            "feature": "PatientID",
+            "reason": "Unique identifier \u2014 excluded to prevent memorization."
+          },
+          {
+            "feature": "HospitalID",
+            "reason": "High-cardinality identifier (557 hospitals) \u2014 excluded to prevent overfitting."
+          },
+          {
+            "feature": "Cause_of_Death_OPO",
+            "reason": "75.7% missing with 80 free-text values; largely redundant with UNOS coding."
+          },
+          {
+            "feature": "procured",
+            "reason": "Direct target variable (Donor Selection)."
+          },
+          {
+            "feature": "transplanted",
+            "reason": "Post-procurement outcome variable (direct leakage)."
+          },
+          {
+            "feature": "Procured_Year",
+            "reason": "Populated only when procured (direct target leakage)."
+          },
+          {
+            "feature": "time_procured",
+            "reason": "Populated only when procured (direct target leakage)."
+          },
+          {
+            "feature": "time_asystole",
+            "reason": "Missingness diverges sharply between DCD and DBD pathways."
+          },
+          {
+            "feature": "time_brain_death",
+            "reason": "96.6% missing in non-procured vs 19.8% in procured (informative missingness)."
+          },
+          {
+            "feature": "outcome_* (8 columns)",
+            "reason": "Post-procurement organ outcomes used to derive Multi-Organ target."
+          }
+        ],
+        "elapsed_seconds": 24.41
+      }
+    },
+    "multi_organ": {
+      "referral": {
+        "task": "multi_organ",
+        "mode": "referral",
+        "n_train": 93170,
+        "n_val": 13310,
+        "n_test": 26621,
+        "n_features_raw": 17,
+        "n_features_encoded": 63,
+        "positive_rate_train": 0.0566,
+        "positive_rate_test": 0.0566,
+        "best_model": "XGB",
+        "best_roc_auc": 0.9799,
+        "best_pr_auc": 0.7369,
+        "results": [
+          {
+            "model": "LR",
+            "label": "Logistic Regression",
+            "roc_auc": 0.97,
+            "pr_auc": 0.6879,
+            "brier": 0.0275,
+            "optimal_threshold": 0.3575,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9616,
+              "precision": 0.6926,
+              "recall": 0.58,
+              "specificity": 0.9846,
+              "f1": 0.6313,
+              "tn": 24726,
+              "fp": 388,
+              "fn": 633,
+              "tp": 874
+            },
+            "optimal": {
+              "threshold": 0.3575,
+              "accuracy": 0.9606,
+              "precision": 0.6386,
+              "recall": 0.6987,
+              "specificity": 0.9763,
+              "f1": 0.6673,
+              "tn": 24518,
+              "fp": 596,
+              "fn": 454,
+              "tp": 1053
+            },
+            "train_seconds": 0.41
+          },
+          {
+            "model": "RF",
+            "label": "Random Forest",
+            "roc_auc": 0.9753,
+            "pr_auc": 0.708,
+            "brier": 0.0264,
+            "optimal_threshold": 0.33,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9623,
+              "precision": 0.7382,
+              "recall": 0.5182,
+              "specificity": 0.989,
+              "f1": 0.609,
+              "tn": 24837,
+              "fp": 277,
+              "fn": 726,
+              "tp": 781
+            },
+            "optimal": {
+              "threshold": 0.33,
+              "accuracy": 0.9638,
+              "precision": 0.6576,
+              "recall": 0.7505,
+              "specificity": 0.9765,
+              "f1": 0.701,
+              "tn": 24525,
+              "fp": 589,
+              "fn": 376,
+              "tp": 1131
+            },
+            "train_seconds": 5.75
+          },
+          {
+            "model": "XGB",
+            "label": "XGBoost",
+            "roc_auc": 0.9799,
+            "pr_auc": 0.7369,
+            "brier": 0.0243,
+            "optimal_threshold": 0.3394,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.965,
+              "precision": 0.6983,
+              "recall": 0.6729,
+              "specificity": 0.9826,
+              "f1": 0.6854,
+              "tn": 24676,
+              "fp": 438,
+              "fn": 493,
+              "tp": 1014
+            },
+            "optimal": {
+              "threshold": 0.3394,
+              "accuracy": 0.9641,
+              "precision": 0.6525,
+              "recall": 0.7837,
+              "specificity": 0.975,
+              "f1": 0.7121,
+              "tn": 24485,
+              "fp": 629,
+              "fn": 326,
+              "tp": 1181
+            },
+            "train_seconds": 1.87
+          },
+          {
+            "model": "ANN",
+            "label": "Artificial Neural Network (MLP)",
+            "roc_auc": 0.9748,
+            "pr_auc": 0.7026,
+            "brier": 0.0261,
+            "optimal_threshold": 0.3336,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9628,
+              "precision": 0.6872,
+              "recall": 0.6284,
+              "specificity": 0.9828,
+              "f1": 0.6565,
+              "tn": 24683,
+              "fp": 431,
+              "fn": 560,
+              "tp": 947
+            },
+            "optimal": {
+              "threshold": 0.3336,
+              "accuracy": 0.9619,
+              "precision": 0.6355,
+              "recall": 0.7658,
+              "specificity": 0.9736,
+              "f1": 0.6946,
+              "tn": 24452,
+              "fp": 662,
+              "fn": 353,
+              "tp": 1154
+            },
+            "train_seconds": 6.3
+          }
+        ],
+        "primary_shap_model": "XGB",
+        "primary_shap_space": "log-odds",
+        "global_shap": {
+          "XGB": {
+            "space": "log-odds",
+            "base_value": -2.88067,
+            "sample_size": 1000,
+            "top_features": [
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 1.57922
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 1.23347
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.67095
+              },
+              {
+                "encoded": "num__BMI",
+                "feature": "BMI (kg/m\u00b2)",
+                "mean_abs_shap": 0.5028
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.37468
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.30868
+              },
+              {
+                "encoded": "num__HeightIn",
+                "feature": "Height (in)",
+                "mean_abs_shap": 0.28987
+              },
+              {
+                "encoded": "cat__OPO_OPO4",
+                "feature": "OPO Region: OPO4",
+                "mean_abs_shap": 0.19257
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.15769
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.13642
+              },
+              {
+                "encoded": "cat__Race_White / Caucasian",
+                "feature": "Race / Ethnicity: White / Caucasian",
+                "mean_abs_shap": 0.11945
+              },
+              {
+                "encoded": "num__Referral_Year",
+                "feature": "Referral Year",
+                "mean_abs_shap": 0.11049
+              },
+              {
+                "encoded": "cat__OPO_OPO2",
+                "feature": "OPO Region: OPO2",
+                "mean_abs_shap": 0.10655
+              },
+              {
+                "encoded": "cat__OPO_OPO6",
+                "feature": "OPO Region: OPO6",
+                "mean_abs_shap": 0.08981
+              },
+              {
+                "encoded": "num__WeightKg",
+                "feature": "Weight (kg)",
+                "mean_abs_shap": 0.08168
+              }
+            ]
+          },
+          "RF": {
+            "space": "probability",
+            "base_value": 0.05661,
+            "sample_size": 300,
+            "top_features": [
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.04076
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.02161
+              },
+              {
+                "encoded": "num__BMI",
+                "feature": "BMI (kg/m\u00b2)",
+                "mean_abs_shap": 0.00731
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.00568
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.00567
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Head Trauma",
+                "feature": "Cause of Death (UNOS): Head Trauma",
+                "mean_abs_shap": 0.00558
+              },
+              {
+                "encoded": "num__HeightIn",
+                "feature": "Height (in)",
+                "mean_abs_shap": 0.00553
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.00523
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.00305
+              },
+              {
+                "encoded": "cat__OPO_OPO6",
+                "feature": "OPO Region: OPO6",
+                "mean_abs_shap": 0.00289
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Blunt Injury",
+                "feature": "Mechanism of Death: Blunt Injury",
+                "mean_abs_shap": 0.00284
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.00277
+              },
+              {
+                "encoded": "cat__OPO_OPO5",
+                "feature": "OPO Region: OPO5",
+                "mean_abs_shap": 0.00272
+              },
+              {
+                "encoded": "cat__OPO_OPO4",
+                "feature": "OPO Region: OPO4",
+                "mean_abs_shap": 0.00252
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Suicide",
+                "feature": "Circumstances of Death: Suicide",
+                "mean_abs_shap": 0.00239
+              }
+            ]
+          },
+          "LR": {
+            "space": "log-odds",
+            "base_value": -6.89283,
+            "sample_size": 1000,
+            "top_features": [
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 1.03958
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.91022
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.80688
+              },
+              {
+                "encoded": "cat__Gender_M",
+                "feature": "Gender: M",
+                "mean_abs_shap": 0.7881
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.71345
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.6758
+              },
+              {
+                "encoded": "cat__Gender_F",
+                "feature": "Gender: F",
+                "mean_abs_shap": 0.67144
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.51501
+              },
+              {
+                "encoded": "cat__Race_Black / African American",
+                "feature": "Race / Ethnicity: Black / African American",
+                "mean_abs_shap": 0.47035
+              },
+              {
+                "encoded": "cat__OPO_OPO4",
+                "feature": "OPO Region: OPO4",
+                "mean_abs_shap": 0.27158
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.24778
+              },
+              {
+                "encoded": "cat__OPO_OPO6",
+                "feature": "OPO Region: OPO6",
+                "mean_abs_shap": 0.22589
+              },
+              {
+                "encoded": "num__WeightKg",
+                "feature": "Weight (kg)",
+                "mean_abs_shap": 0.21665
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Natural Causes",
+                "feature": "Circumstances of Death: Natural Causes",
+                "mean_abs_shap": 0.20671
+              },
+              {
+                "encoded": "cat__OPO_OPO2",
+                "feature": "OPO Region: OPO2",
+                "mean_abs_shap": 0.18804
+              }
+            ]
+          },
+          "ANN": {
+            "space": "probability",
+            "base_value": 0.04557,
+            "sample_size": 50,
+            "top_features": [
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.02748
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.0197
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.01138
+              },
+              {
+                "encoded": "cat__Race_Black / African American",
+                "feature": "Race / Ethnicity: Black / African American",
+                "mean_abs_shap": 0.00835
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.00818
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.00647
+              },
+              {
+                "encoded": "cat__OPO_OPO3",
+                "feature": "OPO Region: OPO3",
+                "mean_abs_shap": 0.00518
+              },
+              {
+                "encoded": "cat__Gender_M",
+                "feature": "Gender: M",
+                "mean_abs_shap": 0.00499
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.00495
+              },
+              {
+                "encoded": "num__Referral_Year",
+                "feature": "Referral Year",
+                "mean_abs_shap": 0.00434
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Natural Causes",
+                "feature": "Circumstances of Death: Natural Causes",
+                "mean_abs_shap": 0.00387
+              },
+              {
+                "encoded": "cat__OPO_OPO6",
+                "feature": "OPO Region: OPO6",
+                "mean_abs_shap": 0.00305
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Other",
+                "feature": "Cause of Death (UNOS): Other",
+                "mean_abs_shap": 0.00304
+              },
+              {
+                "encoded": "cat__OPO_OPO2",
+                "feature": "OPO Region: OPO2",
+                "mean_abs_shap": 0.00268
+              },
+              {
+                "encoded": "cat__OPO_OPO1",
+                "feature": "OPO Region: OPO1",
+                "mean_abs_shap": 0.00247
+              }
+            ]
+          }
+        },
+        "plots": {
+          "roc": "plots/multi_organ/referral/roc_curves.png",
+          "pr": "plots/multi_organ/referral/pr_curves.png",
+          "comparison": "plots/multi_organ/referral/model_comparison.png",
+          "confusion_matrices": "plots/multi_organ/referral/confusion_matrices.png",
+          "shap_bar": "plots/multi_organ/referral/shap_bar.png",
+          "shap_summary": "plots/multi_organ/referral/shap_summary.png"
+        },
+        "features_included": {
+          "numeric": [
+            "Age",
+            "HeightIn",
+            "WeightKg",
+            "BMI",
+            "Referral_Year",
+            "Referral_Month",
+            "Referral_Hour"
+          ],
+          "binary": [
+            "brain_death",
+            "Tissue_Referral",
+            "Eye_Referral"
+          ],
+          "categorical": [
+            "Gender",
+            "Race",
+            "OPO",
+            "Cause_of_Death_UNOS",
+            "Mechanism_of_Death",
+            "Circumstances_of_Death",
+            "Referral_DayofWeek"
+          ]
+        },
+        "features_excluded": [
+          {
+            "feature": "PatientID",
+            "reason": "Unique identifier \u2014 excluded to prevent memorization."
+          },
+          {
+            "feature": "HospitalID",
+            "reason": "High-cardinality identifier (557 hospitals) \u2014 excluded to prevent overfitting."
+          },
+          {
+            "feature": "Cause_of_Death_OPO",
+            "reason": "75.7% missing with 80 free-text values; largely redundant with UNOS coding."
+          },
+          {
+            "feature": "procured",
+            "reason": "Direct target variable (Donor Selection)."
+          },
+          {
+            "feature": "transplanted",
+            "reason": "Post-procurement outcome variable (direct leakage)."
+          },
+          {
+            "feature": "Procured_Year",
+            "reason": "Populated only when procured (direct target leakage)."
+          },
+          {
+            "feature": "time_procured",
+            "reason": "Populated only when procured (direct target leakage)."
+          },
+          {
+            "feature": "time_asystole",
+            "reason": "Missingness diverges sharply between DCD and DBD pathways."
+          },
+          {
+            "feature": "time_brain_death",
+            "reason": "96.6% missing in non-procured vs 19.8% in procured (informative missingness)."
+          },
+          {
+            "feature": "outcome_* (8 columns)",
+            "reason": "Post-procurement organ outcomes used to derive Multi-Organ target."
+          },
+          {
+            "feature": "approached",
+            "reason": "Post-referral administrative action \u2014 included only in Workflow mode."
+          },
+          {
+            "feature": "authorized",
+            "reason": "Post-approach consent status (0/121,112 procured if False) \u2014 Workflow mode only."
+          },
+          {
+            "feature": "time_approached",
+            "reason": "Post-referral timestamp \u2014 used only as interval in Workflow mode."
+          },
+          {
+            "feature": "time_authorized",
+            "reason": "Post-approach timestamp \u2014 used only as interval in Workflow mode."
+          },
+          {
+            "feature": "ABO_BloodType",
+            "reason": "93.0% missing in non-procured vs 0.0% in procured (workup leakage) \u2014 Workflow mode only."
+          },
+          {
+            "feature": "ABO_Rh",
+            "reason": "97.0% missing in non-procured vs 47.1% in procured (workup leakage) \u2014 Workflow mode only."
+          }
+        ],
+        "elapsed_seconds": 43.05
+      },
+      "workflow": {
+        "task": "multi_organ",
+        "mode": "workflow",
+        "n_train": 93170,
+        "n_val": 13310,
+        "n_test": 26621,
+        "n_features_raw": 23,
+        "n_features_encoded": 79,
+        "positive_rate_train": 0.0566,
+        "positive_rate_test": 0.0566,
+        "best_model": "XGB",
+        "best_roc_auc": 0.9942,
+        "best_pr_auc": 0.8818,
+        "results": [
+          {
+            "model": "LR",
+            "label": "Logistic Regression",
+            "roc_auc": 0.994,
+            "pr_auc": 0.8778,
+            "brier": 0.0142,
+            "optimal_threshold": 0.4806,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9788,
+              "precision": 0.7955,
+              "recall": 0.8414,
+              "specificity": 0.987,
+              "f1": 0.8178,
+              "tn": 24788,
+              "fp": 326,
+              "fn": 239,
+              "tp": 1268
+            },
+            "optimal": {
+              "threshold": 0.4806,
+              "accuracy": 0.979,
+              "precision": 0.7899,
+              "recall": 0.858,
+              "specificity": 0.9863,
+              "f1": 0.8225,
+              "tn": 24770,
+              "fp": 344,
+              "fn": 214,
+              "tp": 1293
+            },
+            "train_seconds": 0.76
+          },
+          {
+            "model": "RF",
+            "label": "Random Forest",
+            "roc_auc": 0.994,
+            "pr_auc": 0.8798,
+            "brier": 0.0148,
+            "optimal_threshold": 0.4667,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9787,
+              "precision": 0.7836,
+              "recall": 0.8626,
+              "specificity": 0.9857,
+              "f1": 0.8212,
+              "tn": 24755,
+              "fp": 359,
+              "fn": 207,
+              "tp": 1300
+            },
+            "optimal": {
+              "threshold": 0.4667,
+              "accuracy": 0.9781,
+              "precision": 0.7574,
+              "recall": 0.9011,
+              "specificity": 0.9827,
+              "f1": 0.823,
+              "tn": 24679,
+              "fp": 435,
+              "fn": 149,
+              "tp": 1358
+            },
+            "train_seconds": 3.99
+          },
+          {
+            "model": "XGB",
+            "label": "XGBoost",
+            "roc_auc": 0.9942,
+            "pr_auc": 0.8818,
+            "brier": 0.0138,
+            "optimal_threshold": 0.3804,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9796,
+              "precision": 0.8004,
+              "recall": 0.8514,
+              "specificity": 0.9873,
+              "f1": 0.8251,
+              "tn": 24794,
+              "fp": 320,
+              "fn": 224,
+              "tp": 1283
+            },
+            "optimal": {
+              "threshold": 0.3804,
+              "accuracy": 0.9792,
+              "precision": 0.7624,
+              "recall": 0.9197,
+              "specificity": 0.9828,
+              "f1": 0.8337,
+              "tn": 24682,
+              "fp": 432,
+              "fn": 121,
+              "tp": 1386
+            },
+            "train_seconds": 1.44
+          },
+          {
+            "model": "ANN",
+            "label": "Artificial Neural Network (MLP)",
+            "roc_auc": 0.994,
+            "pr_auc": 0.8766,
+            "brier": 0.0144,
+            "optimal_threshold": 0.5489,
+            "default": {
+              "threshold": 0.5,
+              "accuracy": 0.9788,
+              "precision": 0.7662,
+              "recall": 0.9005,
+              "specificity": 0.9835,
+              "f1": 0.8279,
+              "tn": 24700,
+              "fp": 414,
+              "fn": 150,
+              "tp": 1357
+            },
+            "optimal": {
+              "threshold": 0.5489,
+              "accuracy": 0.979,
+              "precision": 0.7798,
+              "recall": 0.8766,
+              "specificity": 0.9851,
+              "f1": 0.8254,
+              "tn": 24741,
+              "fp": 373,
+              "fn": 186,
+              "tp": 1321
+            },
+            "train_seconds": 5.36
+          }
+        ],
+        "primary_shap_model": "XGB",
+        "primary_shap_space": "log-odds",
+        "global_shap": {
+          "XGB": {
+            "space": "log-odds",
+            "base_value": -2.91032,
+            "sample_size": 1000,
+            "top_features": [
+              {
+                "encoded": "bin__authorized",
+                "feature": "Authorization Granted",
+                "mean_abs_shap": 3.66558
+              },
+              {
+                "encoded": "cat__ABO_BloodType_Unknown",
+                "feature": "ABO Blood Type: Unknown",
+                "mean_abs_shap": 2.2821
+              },
+              {
+                "encoded": "bin__approached",
+                "feature": "Approached for Donation",
+                "mean_abs_shap": 0.74076
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.46135
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.3011
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.11577
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.09091
+              },
+              {
+                "encoded": "num__HeightIn",
+                "feature": "Height (in)",
+                "mean_abs_shap": 0.08993
+              },
+              {
+                "encoded": "num__BMI",
+                "feature": "BMI (kg/m\u00b2)",
+                "mean_abs_shap": 0.07376
+              },
+              {
+                "encoded": "num__ref_to_approach_hours",
+                "feature": "Referral \u2192 Approach (hrs)",
+                "mean_abs_shap": 0.06076
+              },
+              {
+                "encoded": "num__WeightKg",
+                "feature": "Weight (kg)",
+                "mean_abs_shap": 0.06049
+              },
+              {
+                "encoded": "num__Referral_Month",
+                "feature": "Referral Month",
+                "mean_abs_shap": 0.05013
+              },
+              {
+                "encoded": "num__Referral_Hour",
+                "feature": "Referral Hour (0-23)",
+                "mean_abs_shap": 0.04762
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Head Trauma",
+                "feature": "Cause of Death (UNOS): Head Trauma",
+                "mean_abs_shap": 0.03935
+              },
+              {
+                "encoded": "cat__OPO_OPO4",
+                "feature": "OPO Region: OPO4",
+                "mean_abs_shap": 0.03828
+              }
+            ]
+          },
+          "RF": {
+            "space": "probability",
+            "base_value": 0.05661,
+            "sample_size": 300,
+            "top_features": [
+              {
+                "encoded": "bin__authorized",
+                "feature": "Authorization Granted",
+                "mean_abs_shap": 0.02837
+              },
+              {
+                "encoded": "cat__ABO_BloodType_Unknown",
+                "feature": "ABO Blood Type: Unknown",
+                "mean_abs_shap": 0.01723
+              },
+              {
+                "encoded": "bin__approached",
+                "feature": "Approached for Donation",
+                "mean_abs_shap": 0.01235
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.01193
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.00685
+              },
+              {
+                "encoded": "cat__ABO_BloodType_O",
+                "feature": "ABO Blood Type: O",
+                "mean_abs_shap": 0.00435
+              },
+              {
+                "encoded": "num__ref_to_approach_hours",
+                "feature": "Referral \u2192 Approach (hrs)",
+                "mean_abs_shap": 0.00432
+              },
+              {
+                "encoded": "cat__ABO_Rh_Unknown",
+                "feature": "ABO Rh Factor: Unknown",
+                "mean_abs_shap": 0.00385
+              },
+              {
+                "encoded": "num__approach_to_auth_hours",
+                "feature": "Approach \u2192 Auth (hrs)",
+                "mean_abs_shap": 0.00294
+              },
+              {
+                "encoded": "cat__ABO_BloodType_A1",
+                "feature": "ABO Blood Type: A1",
+                "mean_abs_shap": 0.0026
+              },
+              {
+                "encoded": "cat__ABO_Rh_Positive",
+                "feature": "ABO Rh Factor: Positive",
+                "mean_abs_shap": 0.00235
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Head Trauma",
+                "feature": "Cause of Death (UNOS): Head Trauma",
+                "mean_abs_shap": 0.00163
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.0014
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.00135
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.00126
+              }
+            ]
+          },
+          "LR": {
+            "space": "log-odds",
+            "base_value": -14.18377,
+            "sample_size": 1000,
+            "top_features": [
+              {
+                "encoded": "cat__ABO_BloodType_Unknown",
+                "feature": "ABO Blood Type: Unknown",
+                "mean_abs_shap": 1.00152
+              },
+              {
+                "encoded": "cat__Gender_M",
+                "feature": "Gender: M",
+                "mean_abs_shap": 0.96697
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.87991
+              },
+              {
+                "encoded": "bin__authorized",
+                "feature": "Authorization Granted",
+                "mean_abs_shap": 0.83222
+              },
+              {
+                "encoded": "cat__Gender_F",
+                "feature": "Gender: F",
+                "mean_abs_shap": 0.82342
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.58291
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.5251
+              },
+              {
+                "encoded": "cat__Race_Black / African American",
+                "feature": "Race / Ethnicity: Black / African American",
+                "mean_abs_shap": 0.44279
+              },
+              {
+                "encoded": "bin__approached",
+                "feature": "Approached for Donation",
+                "mean_abs_shap": 0.44077
+              },
+              {
+                "encoded": "cat__Race_White / Caucasian",
+                "feature": "Race / Ethnicity: White / Caucasian",
+                "mean_abs_shap": 0.42599
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.41286
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Natural Causes",
+                "feature": "Circumstances of Death: Natural Causes",
+                "mean_abs_shap": 0.30963
+              },
+              {
+                "encoded": "bin__Tissue_Referral",
+                "feature": "Tissue Referral",
+                "mean_abs_shap": 0.28752
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Anoxia",
+                "feature": "Cause of Death (UNOS): Anoxia",
+                "mean_abs_shap": 0.27999
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.21332
+              }
+            ]
+          },
+          "ANN": {
+            "space": "probability",
+            "base_value": 0.0422,
+            "sample_size": 50,
+            "top_features": [
+              {
+                "encoded": "bin__authorized",
+                "feature": "Authorization Granted",
+                "mean_abs_shap": 0.02155
+              },
+              {
+                "encoded": "cat__ABO_BloodType_Unknown",
+                "feature": "ABO Blood Type: Unknown",
+                "mean_abs_shap": 0.01679
+              },
+              {
+                "encoded": "bin__approached",
+                "feature": "Approached for Donation",
+                "mean_abs_shap": 0.00662
+              },
+              {
+                "encoded": "bin__brain_death",
+                "feature": "Brain Death (DBD)",
+                "mean_abs_shap": 0.00618
+              },
+              {
+                "encoded": "num__Age",
+                "feature": "Age (years)",
+                "mean_abs_shap": 0.00569
+              },
+              {
+                "encoded": "cat__Circumstances_of_Death_Unknown",
+                "feature": "Circumstances of Death: Unknown",
+                "mean_abs_shap": 0.00278
+              },
+              {
+                "encoded": "cat__ABO_BloodType_A1",
+                "feature": "ABO Blood Type: A1",
+                "mean_abs_shap": 0.00167
+              },
+              {
+                "encoded": "cat__Mechanism_of_Death_Unknown",
+                "feature": "Mechanism of Death: Unknown",
+                "mean_abs_shap": 0.00162
+              },
+              {
+                "encoded": "num__Referral_Year",
+                "feature": "Referral Year",
+                "mean_abs_shap": 0.00137
+              },
+              {
+                "encoded": "cat__ABO_Rh_Unknown",
+                "feature": "ABO Rh Factor: Unknown",
+                "mean_abs_shap": 0.00114
+              },
+              {
+                "encoded": "num__Referral_Month",
+                "feature": "Referral Month",
+                "mean_abs_shap": 0.00109
+              },
+              {
+                "encoded": "cat__Referral_DayofWeek_Sunday",
+                "feature": "Referral Day of Week: Sunday",
+                "mean_abs_shap": 0.00108
+              },
+              {
+                "encoded": "cat__Cause_of_Death_UNOS_Unknown",
+                "feature": "Cause of Death (UNOS): Unknown",
+                "mean_abs_shap": 0.00101
+              },
+              {
+                "encoded": "cat__OPO_OPO1",
+                "feature": "OPO Region: OPO1",
+                "mean_abs_shap": 0.00094
+              },
+              {
+                "encoded": "cat__Race_Black / African American",
+                "feature": "Race / Ethnicity: Black / African American",
+                "mean_abs_shap": 0.00059
+              }
+            ]
+          }
+        },
+        "plots": {
+          "roc": "plots/multi_organ/workflow/roc_curves.png",
+          "pr": "plots/multi_organ/workflow/pr_curves.png",
+          "comparison": "plots/multi_organ/workflow/model_comparison.png",
+          "confusion_matrices": "plots/multi_organ/workflow/confusion_matrices.png",
+          "shap_bar": "plots/multi_organ/workflow/shap_bar.png",
+          "shap_summary": "plots/multi_organ/workflow/shap_summary.png"
+        },
+        "features_included": {
+          "numeric": [
+            "Age",
+            "HeightIn",
+            "WeightKg",
+            "BMI",
+            "Referral_Year",
+            "Referral_Month",
+            "Referral_Hour",
+            "ref_to_approach_hours",
+            "approach_to_auth_hours"
+          ],
+          "binary": [
+            "brain_death",
+            "Tissue_Referral",
+            "Eye_Referral",
+            "approached",
+            "authorized"
+          ],
+          "categorical": [
+            "Gender",
+            "Race",
+            "OPO",
+            "Cause_of_Death_UNOS",
+            "Mechanism_of_Death",
+            "Circumstances_of_Death",
+            "Referral_DayofWeek",
+            "ABO_BloodType",
+            "ABO_Rh"
+          ]
+        },
+        "features_excluded": [
+          {
+            "feature": "PatientID",
+            "reason": "Unique identifier \u2014 excluded to prevent memorization."
+          },
+          {
+            "feature": "HospitalID",
+            "reason": "High-cardinality identifier (557 hospitals) \u2014 excluded to prevent overfitting."
+          },
+          {
+            "feature": "Cause_of_Death_OPO",
+            "reason": "75.7% missing with 80 free-text values; largely redundant with UNOS coding."
+          },
+          {
+            "feature": "procured",
+            "reason": "Direct target variable (Donor Selection)."
+          },
+          {
+            "feature": "transplanted",
+            "reason": "Post-procurement outcome variable (direct leakage)."
+          },
+          {
+            "feature": "Procured_Year",
+            "reason": "Populated only when procured (direct target leakage)."
+          },
+          {
+            "feature": "time_procured",
+            "reason": "Populated only when procured (direct target leakage)."
+          },
+          {
+            "feature": "time_asystole",
+            "reason": "Missingness diverges sharply between DCD and DBD pathways."
+          },
+          {
+            "feature": "time_brain_death",
+            "reason": "96.6% missing in non-procured vs 19.8% in procured (informative missingness)."
+          },
+          {
+            "feature": "outcome_* (8 columns)",
+            "reason": "Post-procurement organ outcomes used to derive Multi-Organ target."
+          }
+        ],
+        "elapsed_seconds": 27.12
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+﻿myenv/
+myenv_new/
+venv/
+.venv/
+flask_app/.venv/
+__pycache__/
+*.py[cod]
+.env
+db.sqlite3
+flask_app/artifacts/predictions.db
+.DS_Store
+.idea/
+.vscode/

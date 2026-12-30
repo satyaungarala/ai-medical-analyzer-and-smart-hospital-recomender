@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Training Required{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Model Artifacts Not Found</h2>
+  <p>The ML pipeline has not been run yet for the Flask app. Run the training script from <code>flask_app/</code>:</p>
+  <pre style="background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow-x:auto;">.\.venv\Scripts\python.exe -m ml.train</pre>
+  <p>Once training finishes, refresh this page to explore EDA charts, model benchmarks, SHAP explanations, predictions, and downloadable PDF/HTML reports.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,359 @@
+4{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrganPredict – Dataset Preview</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        :root {
+            --teal-500: #14b8a6;
+            --teal-600: #0d9488;
+            --teal-700: #0f766e;
+            --slate-50:  #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --green-600: #16a34a;
+            --red-600:   #dc2626;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(to bottom, var(--slate-50), white);
+            color: var(--slate-800);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero-section {
+            padding: 140px 0 80px;
+            background: linear-gradient(135deg, rgba(20,184,166,0.06) 0%, rgba(255,255,255,0.9) 100%);
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.2rem, 6vw, 3.5rem);
+            color: var(--slate-800);
+            margin-bottom: 1rem;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            color: var(--slate-600);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        .dataset-stats {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            margin: 32px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--slate-50);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--slate-200);
+        }
+
+        .stat-card .number {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: var(--teal-600);
+        }
+
+        .stat-card .label {
+            font-size: 0.95rem;
+            color: var(--slate-600);
+            margin-top: 6px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            margin: 32px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        th {
+            background: var(--slate-800);
+            color: white;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tr:nth-child(even) {
+            background: var(--slate-50);
+        }
+
+        .data-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .dtype-item {
+            background: var(--slate-50);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--slate-200);
+            font-size: 0.95rem;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin: 24px 0;
+            border-left: 5px solid var(--red-600);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--slate-800);
+            margin: 0 0 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm" id="navbar">
+        <div class="nav-container max-w-7xl mx-auto px-6 flex justify-between items-center h-20">
+            <a href="userHome" class="nav-logo flex items-center text-2xl font-bold text-teal-700">
+                <i class="fas fa-heartbeat text-teal-500 mr-3 text-3xl"></i>
+                OrganPredict
+            </a>
+
+            <div class="menu-toggle text-3xl cursor-pointer md:hidden" id="mobileMenu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <div class="nav-menu hidden md:flex items-center space-x-8" id="navMenu">
+                <a href="userHome" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">Home</a>
+                <a href="training" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">Training</a>
+                <a href="prediction" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">Prediction</a>
+                <a href="dataset" class="nav-btn text-teal-600 font-semibold">Dataset</a>
+                <a href="log" class="nav-btn text-slate-700 hover:text-red-600 font-medium transition">Logout</a>
+                <a href="#about" class="nav-btn text-slate-700 hover:text-teal-600 font-medium transition">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="hero-section">
+        <div class="hero-content max-w-6xl mx-auto px-6">
+            <h1>Dataset Preview</h1>
+            <p>Explore the organ transplantation dataset used to train and evaluate our predictive models</p>
+
+            {% if error %}
+            <div class="error-message">
+                <strong>Error loading dataset:</strong> {{ error }}<br>
+                <small>{{ details|default:"Please contact support if this persists." }}</small>
+            </div>
+            {% else %}
+
+            <!-- Statistics Cards -->
+            <div class="dataset-stats">
+                <h2 class="section-title">Dataset Overview</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="number">{{ total_rows|default:"—" }}</div>
+                        <div class="label">Total Rows</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">{{ total_columns|default:"—" }}</div>
+                        <div class="label">Total Columns</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">{{ missing_values|default:"—" }}</div>
+                        <div class="label">Missing Values</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">{{ target_variable|default:"—" }}</div>
+                        <div class="label">Target Variable</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sample Data Table -->
+            <div class="table-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 class="section-title" style="margin: 0;">Dataset Browser</h2>
+                    {% if showing_from and showing_to and total_rows %}
+                    <div style="font-size: 0.95rem; color: var(--slate-600);">
+                        Showing {{ showing_from }} - {{ showing_to }} of {{ total_rows }} rows
+                    </div>
+                    {% endif %}
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            {% for col in sample_columns %}
+                            <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in sample_data %}
+                        <tr>
+                            {% for cell in row %}
+                            <td>{{ cell|default:"—" }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{{ sample_columns|length }}" style="text-align:center; padding:40px; color:var(--slate-600);">
+                                No sample data available
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Pagination Controls -->
+                {% if total_pages and total_pages > 1 %}
+                <div style="padding: 20px; background: var(--slate-50); border-radius: 0 0 12px 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">
+                    <!-- First Page -->
+                    {% if current_page > 1 %}
+                    <a href="?page=1" style="padding: 8px 12px; background: white; border: 1px solid var(--slate-200); border-radius: 6px; color: var(--slate-700); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-angle-double-left"></i> First
+                    </a>
+                    {% endif %}
+
+                    <!-- Previous Page -->
+                    {% if current_page > 1 %}
+                    <a href="?page={{ current_page|add:-1 }}" style="padding: 8px 12px; background: white; border: 1px solid var(--slate-200); border-radius: 6px; color: var(--slate-700); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </a>
+                    {% endif %}
+
+                    <!-- Page Numbers -->
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        {% for page_num in "123456789" %}
+                        {% if forloop.counter <= total_pages %}
+                        {% if forloop.counter == current_page %}
+                        <span style="padding: 8px 12px; background: var(--teal-600); color: white; border-radius: 6px; font-weight: 600;">{{ forloop.counter }}</span>
+                        {% else %}
+                        <a href="?page={{ forloop.counter }}" style="padding: 8px 12px; background: white; border: 1px solid var(--slate-200); border-radius: 6px; color: var(--slate-700); text-decoration: none; font-weight: 500;">{{ forloop.counter }}</a>
+                        {% endif %}
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- Next Page -->
+                    {% if current_page < total_pages %}
+                    <a href="?page={{ current_page|add:1 }}" style="padding: 8px 12px; background: white; border: 1px solid var(--slate-200); border-radius: 6px; color: var(--slate-700); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </a>
+                    {% endif %}
+
+                    <!-- Last Page -->
+                    {% if current_page < total_pages %}
+                    <a href="?page={{ total_pages }}" style="padding: 8px 12px; background: white; border: 1px solid var(--slate-200); border-radius: 6px; color: var(--slate-700); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                        Last <i class="fas fa-angle-double-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Data Types -->
+            <div style="margin: 40px 0;">
+                <h2 class="section-title">Column Data Types</h2>
+                <div class="data-types-grid">
+                    {% for feature, dtype in data_types.items %}
+                    <div class="dtype-item">
+                        <strong>{{ feature }}</strong>: <span style="color:var(--teal-600); font-weight:500;">{{ dtype }}</span>
+                    </div>
+                    {% empty %}
+                    <div style="grid-column: 1 / -1; text-align:center; color:var(--slate-600); padding:20px;">
+                        No data type information available
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>© 2025 OrganPredict. All rights reserved.</p>
+            <p class="mt-3 text-sm opacity-80">Confidentiality • Equity • Life-Saving Impact</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript (mobile menu + scroll shadow only) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const navMenu   = document.getElementById('navMenu');
+            const navbar    = document.getElementById('navbar');
+
+            mobileMenu.addEventListener('click', () => {
+                navMenu.classList.toggle('hidden');
+                navMenu.classList.toggle('flex');
+                navMenu.classList.toggle('flex-col');
+                navMenu.classList.toggle('absolute');
+                navMenu.classList.toggle('top-20');
+                navMenu.classList.toggle('left-0');
+                navMenu.classList.toggle('right-0');
+                navMenu.classList.toggle('bg-white');
+                navMenu.classList.toggle('p-6');
+                navMenu.classList.toggle('shadow-lg');
+            });
+
+            window.addEventListener('scroll', () => {
+                navbar.classList.toggle('shadow-md', window.scrollY > 50);
+            });
+        });
+    </script>
+
+</body>
+</html>
